@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main, rewrite/v2]
+  pull_request:
+
+# Build and test only. Deployment is a separate, approval-gated workflow added with the Azure environments.
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore Matrimony.sln
+      - run: dotnet build Matrimony.sln --no-restore -c Release -warnaserror
+      - run: dotnet test Matrimony.sln --no-build -c Release
+      - name: Fail on vulnerable packages
+        run: |
+          dotnet list Matrimony.sln package --vulnerable --include-transitive 2>&1 | tee vuln.txt
+          if grep -q "has the following vulnerable packages" vuln.txt; then exit 1; fi
