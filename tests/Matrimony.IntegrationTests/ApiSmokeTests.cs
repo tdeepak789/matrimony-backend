@@ -12,6 +12,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", "Host=localhost;Database=unused;Username=u;Password=p");
+        builder.UseSetting("Jwt:SigningKey", "test-only-signing-key-0123456789abcdefghij");
+        builder.UseSetting("Otp:HmacKey", "test-only-otp-hmac-key");
+        builder.UseSetting("Database:SeedOnStartup", "false");
         builder.UseSetting("Storage:LocalRootPath", Path.Combine(Path.GetTempPath(), "matrimony-it-files"));
     }
 }

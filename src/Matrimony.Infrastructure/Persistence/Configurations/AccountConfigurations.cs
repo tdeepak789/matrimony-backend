@@ -1,0 +1,66 @@
+using Matrimony.Domain.Members;
+using Matrimony.Domain.Messaging;
+using Matrimony.Domain.Security;
+using Matrimony.Infrastructure.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Matrimony.Infrastructure.Persistence.Configurations;
+
+internal sealed class MemberProfileConfiguration : IEntityTypeConfiguration<MemberProfile>
+{
+    public void Configure(EntityTypeBuilder<MemberProfile> b)
+    {
+        b.ToTable("member_profiles");
+        b.HasKey(p => p.UserId);
+        b.HasOne<AppUser>().WithOne().HasForeignKey<MemberProfile>(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Property(p => p.FirstName).HasMaxLength(60);
+        b.Property(p => p.LastName).HasMaxLength(60);
+        b.Property(p => p.MotherTongue).HasMaxLength(40);
+        b.Property(p => p.CreatedFor).HasConversion<string>().HasMaxLength(20);
+        b.Property(p => p.Gender).HasConversion<string>().HasMaxLength(10);
+        b.Property(p => p.MaritalStatus).HasConversion<string>().HasMaxLength(20);
+        b.Ignore(p => p.BasicsCompleted);
+    }
+}
+
+internal sealed class OtpChallengeConfiguration : IEntityTypeConfiguration<OtpChallenge>
+{
+    public void Configure(EntityTypeBuilder<OtpChallenge> b)
+    {
+        b.ToTable("otp_challenges");
+        b.HasKey(o => o.Id);
+        b.Property(o => o.Target).HasMaxLength(254);
+        b.Property(o => o.CodeHash).HasMaxLength(128);
+        b.Property(o => o.Purpose).HasConversion<string>().HasMaxLength(30);
+        b.Property(o => o.Channel).HasConversion<string>().HasMaxLength(10);
+        b.HasIndex(o => new { o.UserId, o.Purpose, o.Channel, o.CreatedAt });
+        b.HasIndex(o => new { o.Target, o.CreatedAt });
+    }
+}
+
+internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
+{
+    public void Configure(EntityTypeBuilder<RefreshToken> b)
+    {
+        b.ToTable("refresh_tokens");
+        b.HasKey(t => t.Id);
+        b.Property(t => t.TokenHash).HasMaxLength(64);
+        b.HasIndex(t => t.TokenHash).IsUnique();
+        b.HasIndex(t => t.UserId);
+    }
+}
+
+internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage>
+{
+    public void Configure(EntityTypeBuilder<OutboxMessage> b)
+    {
+        b.ToTable("outbox_messages");
+        b.HasKey(m => m.Id);
+        b.Property(m => m.To).HasMaxLength(254);
+        b.Property(m => m.Subject).HasMaxLength(200);
+        b.Property(m => m.Channel).HasConversion<string>().HasMaxLength(10);
+        b.Property(m => m.Status).HasConversion<string>().HasMaxLength(10);
+        b.HasIndex(m => new { m.Status, m.NextAttemptAt });
+    }
+}

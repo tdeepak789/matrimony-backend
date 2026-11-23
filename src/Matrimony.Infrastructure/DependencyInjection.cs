@@ -1,6 +1,13 @@
 using Matrimony.Application.Abstractions;
+using Matrimony.Application.Auth;
+using Matrimony.Application.Profiles;
+using Matrimony.Infrastructure.Identity;
+using Matrimony.Infrastructure.Messaging;
 using Matrimony.Infrastructure.Persistence;
+using Matrimony.Infrastructure.Profiles;
+using Matrimony.Infrastructure.Security;
 using Matrimony.Infrastructure.Storage;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +26,41 @@ public static class DependencyInjection
             .UseNpgsql(connection)
             .UseSnakeCaseNamingConvention());
 
+        // Fail fast on weak or missing secrets instead of running with an insecure default.
+        services.AddOptions<JwtOptions>().Bind(config.GetSection(JwtOptions.SectionName))
+            .Validate(o => o.SigningKey.Length >= 32, "Jwt:SigningKey must be at least 32 characters.").ValidateOnStart();
+        services.AddOptions<OtpOptions>().Bind(config.GetSection(OtpOptions.SectionName))
+            .Validate(o => o.HmacKey.Length >= 16, "Otp:HmacKey must be at least 16 characters.").ValidateOnStart();
+        services.Configure<EmailOptions>(config.GetSection(EmailOptions.SectionName));
+
+        services.AddSingleton(TimeProvider.System);
+
+        services.AddIdentityCore<AppUser>(o =>
+            {
+                o.User.RequireUniqueEmail = true;
+                o.User.AllowedUserNameCharacters = "+0123456789";
+                o.Password.RequiredLength = 8;
+                o.Password.RequireDigit = true;
+                o.Password.RequireLowercase = false;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireNonAlphanumeric = false;
+                o.Lockout.MaxFailedAccessAttempts = 5;
+                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                o.Lockout.AllowedForNewUsers = true;
+            })
+            .AddRoles<IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders();
+
+        services.AddScoped<OtpService>();
+        services.AddScoped<TokenService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IProfileService, ProfileService>();
+
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<ISmsSender, ConsoleSmsSender>(); // swapped for a DLT-registered gateway before launch
+        services.AddHostedService<OutboxWorker>();
+
         services.Configure<StorageOptions>(config.GetSection(StorageOptions.SectionName));
         var provider = config.GetSection(StorageOptions.SectionName).Get<StorageOptions>()?.Provider ?? StorageProvider.Local;
         if (provider == StorageProvider.AzureBlob)
@@ -27,5 +69,15 @@ public static class DependencyInjection
             services.AddSingleton<IFileStorage>(sp => new LocalFileStorage(sp.GetRequiredService<IOptions<StorageOptions>>(), contentRoot));
 
         return services;
+    }
+
+    /// <summary>Creates the roles every environment needs. Safe to run on every start.</summary>
+    public static async Task SeedAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+        foreach (var name in Roles.All)
+            if (!await roles.RoleExistsAsync(name))
+                await roles.CreateAsync(new IdentityRole<Guid>(name) { Id = Guid.CreateVersion7() });
     }
 }

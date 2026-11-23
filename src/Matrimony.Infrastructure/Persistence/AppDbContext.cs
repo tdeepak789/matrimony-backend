@@ -1,15 +1,40 @@
+using Matrimony.Domain.Members;
+using Matrimony.Domain.Messaging;
+using Matrimony.Domain.Security;
+using Matrimony.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Matrimony.Infrastructure.Persistence;
 
 /// <summary>
-/// Single EF Core context. Entity sets are added slice by slice (accounts, profiles, interests, plans, ...).
-/// Tables and columns use snake_case through <c>UseSnakeCaseNamingConvention()</c> in DI registration.
+/// Single EF Core context. Entity sets are added slice by slice. Tables and columns are snake_case
+/// (<c>UseSnakeCaseNamingConvention()</c> in DI registration).
 /// </summary>
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options)
 {
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    public DbSet<MemberProfile> MemberProfiles => Set<MemberProfile>();
+    public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
+
+    protected override void OnModelCreating(ModelBuilder b)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        base.OnModelCreating(b);
+
+        // Friendly snake_case table names for the Identity tables.
+        b.Entity<AppUser>().ToTable("users");
+        b.Entity<IdentityRole<Guid>>().ToTable("roles");
+        b.Entity<IdentityUserRole<Guid>>().ToTable("user_roles");
+        b.Entity<IdentityUserClaim<Guid>>().ToTable("user_claims");
+        b.Entity<IdentityUserLogin<Guid>>().ToTable("user_logins");
+        b.Entity<IdentityUserToken<Guid>>().ToTable("user_tokens");
+        b.Entity<IdentityRoleClaim<Guid>>().ToTable("role_claims");
+
+        b.Entity<AppUser>().Property(u => u.CreatedAt).HasDefaultValueSql("now()");
+
+        b.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 }

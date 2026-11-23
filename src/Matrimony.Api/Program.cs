@@ -1,9 +1,17 @@
+using System.Security.Claims;
+using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using Matrimony.Api.Infrastructure;
 using Matrimony.Infrastructure;
 using Matrimony.Infrastructure.Persistence;
+using Matrimony.Infrastructure.Security;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,9 +24,28 @@ builder.Host.UseSerilog((ctx, services, cfg) => cfg
 
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.ContentRootPath);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+
+// Short-lived access token in the Authorization header; the refresh token lives in an httpOnly cookie.
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOptions>>((o, jwt) =>
+    {
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwt.Value.Issuer,
+            ValidAudience = jwt.Value.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Value.SigningKey)),
+            ClockSkew = TimeSpan.FromSeconds(30),
+            RoleClaimType = ClaimTypes.Role,
+            NameClaimType = "sub",
+        };
+    });
+builder.Services.AddAuthorization();
 
 // CORS: explicit allow-list only. Credentials are needed for the httpOnly refresh-token cookie.
 var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
@@ -28,14 +55,18 @@ builder.Services.AddCors(o => o.AddPolicy("web", p => p
     .AllowAnyMethod()
     .AllowCredentials()));
 
-// Global per-client limiter; stricter named policies (OTP, login) are added with the accounts slice.
+static RateLimitPartition<string> PerIp(HttpContext ctx, int permits, TimeSpan window)
+    => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = window });
+
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = 300, Window = TimeSpan.FromMinutes(1) }));
+    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx => PerIp(ctx, 300, TimeSpan.FromMinutes(1)));
+    o.AddPolicy("auth", ctx => PerIp(ctx, 30, TimeSpan.FromMinutes(1)));
+    // Anything that sends an SMS or email is limited much harder to stop abuse of the gateway bill.
+    o.AddPolicy("otp", ctx => PerIp(ctx, 5, TimeSpan.FromMinutes(1)));
 });
 
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
@@ -49,6 +80,14 @@ builder.Services.AddHealthChecks()
     .AddNpgSql(builder.Configuration.GetConnectionString("Default")!, name: "postgres", tags: ["ready"]);
 
 var app = builder.Build();
+
+// Local convenience only. Production applies migrations from the deployment pipeline.
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
+if (app.Configuration.GetValue("Database:SeedOnStartup", true)) await app.Services.SeedAsync();
 
 app.UseForwardedHeaders();
 app.UseSerilogRequestLogging();
