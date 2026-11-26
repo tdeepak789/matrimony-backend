@@ -16,7 +16,7 @@ internal sealed class MemberProfileConfiguration : IEntityTypeConfiguration<Memb
         b.HasOne<AppUser>().WithOne().HasForeignKey<MemberProfile>(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
         b.Property(p => p.FirstName).HasMaxLength(60);
         b.Property(p => p.LastName).HasMaxLength(60);
-        b.Property(p => p.MotherTongue).HasMaxLength(40);
+        b.HasOne<Matrimony.Domain.Metadata.MetadataOption>().WithMany().HasForeignKey(p => p.MotherTongueId).OnDelete(DeleteBehavior.Restrict);
         b.Property(p => p.CreatedFor).HasConversion<string>().HasMaxLength(20);
         b.Property(p => p.Gender).HasConversion<string>().HasMaxLength(10);
         b.Property(p => p.MaritalStatus).HasConversion<string>().HasMaxLength(20);
@@ -62,5 +62,34 @@ internal sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<Outb
         b.Property(m => m.Channel).HasConversion<string>().HasMaxLength(10);
         b.Property(m => m.Status).HasConversion<string>().HasMaxLength(10);
         b.HasIndex(m => new { m.Status, m.NextAttemptAt });
+    }
+}
+
+internal sealed class MetadataOptionConfiguration : IEntityTypeConfiguration<Matrimony.Domain.Metadata.MetadataOption>
+{
+    public void Configure(EntityTypeBuilder<Matrimony.Domain.Metadata.MetadataOption> b)
+    {
+        b.ToTable("metadata_options");
+        b.HasKey(o => o.Id);
+        b.Property(o => o.Category).HasConversion<string>().HasMaxLength(20);
+        b.Property(o => o.Name).HasMaxLength(80);
+        b.Property(o => o.NormalizedName).HasMaxLength(80);
+        b.Property(o => o.Code).HasMaxLength(10);
+        b.HasOne<Matrimony.Domain.Metadata.MetadataOption>().WithMany().HasForeignKey(o => o.ParentId).OnDelete(DeleteBehavior.Restrict);
+        // One name per list (and per parent). NULLS NOT DISTINCT so top-level lists are unique too.
+        b.HasIndex(o => new { o.Category, o.ParentId, o.NormalizedName }).IsUnique().AreNullsDistinct(false);
+        b.HasIndex(o => new { o.Category, o.ParentId, o.DisplayOrder });
+    }
+}
+
+internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<Matrimony.Domain.Audit.AuditLog>
+{
+    public void Configure(EntityTypeBuilder<Matrimony.Domain.Audit.AuditLog> b)
+    {
+        b.ToTable("audit_logs");
+        b.HasKey(a => a.Id);
+        b.Property(a => a.Action).HasMaxLength(60);
+        b.Property(a => a.Details).HasMaxLength(1000);
+        b.HasIndex(a => a.CreatedAt);
     }
 }

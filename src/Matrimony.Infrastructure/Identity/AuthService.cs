@@ -233,7 +233,7 @@ public sealed class AuthService(
         var roles = await users.GetRolesAsync(user);
         var basics = await db.MemberProfiles.AsNoTracking().Where(p => p.UserId == user.Id)
             .Select(p => p.FirstName != null && p.LastName != null && p.Gender != null && p.DateOfBirth != null
-                         && p.MaritalStatus != null && p.MotherTongue != null && p.HeightCm != null)
+                         && p.MaritalStatus != null && p.MotherTongueId != null && p.HeightCm != null)
             .FirstOrDefaultAsync(ct);
         return new CurrentUser(user.Id, user.Email!, user.PhoneNumber!, [.. roles], basics);
     }

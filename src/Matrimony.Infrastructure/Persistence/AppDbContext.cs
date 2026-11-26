@@ -19,6 +19,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
+    public DbSet<Matrimony.Domain.Metadata.MetadataOption> MetadataOptions => Set<Matrimony.Domain.Metadata.MetadataOption>();
+    public DbSet<Matrimony.Domain.Audit.AuditLog> AuditLogs => Set<Matrimony.Domain.Audit.AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {

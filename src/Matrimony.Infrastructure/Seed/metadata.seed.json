@@ -1,0 +1,872 @@
+{
+  "Religion": [
+    "Hindu"
+  ],
+  "MotherTongue": [
+    "Telugu",
+    "Tamil",
+    "Kannada",
+    "Malayalam",
+    "Hindi",
+    "Marathi",
+    "Gujarati",
+    "Bengali",
+    "Odia",
+    "Punjabi",
+    "Konkani",
+    "Tulu",
+    "Sanskrit",
+    "English"
+  ],
+  "Education": [
+    "10th / SSC",
+    "12th / Intermediate",
+    "Diploma",
+    "B.A",
+    "B.Com",
+    "B.Sc",
+    "B.Tech / B.E",
+    "BCA",
+    "BBA",
+    "MBBS",
+    "BDS",
+    "B.Pharm",
+    "LLB",
+    "M.A",
+    "M.Com",
+    "M.Sc",
+    "M.Tech / M.E",
+    "MCA",
+    "MBA",
+    "MD / MS",
+    "CA",
+    "CS",
+    "PhD",
+    "Other"
+  ],
+  "OccupationType": [
+    "Private",
+    "Government",
+    "Business",
+    "Self-employed",
+    "Not working"
+  ],
+  "Occupation": [
+    "Software Engineer",
+    "Product Manager",
+    "Data Scientist",
+    "QA Engineer",
+    "Doctor",
+    "Dentist",
+    "Nurse",
+    "Pharmacist",
+    "Chartered Accountant",
+    "Accountant",
+    "Auditor",
+    "Bank Manager",
+    "Banking Professional",
+    "Teacher",
+    "Professor",
+    "Lawyer",
+    "Civil Servant",
+    "Police",
+    "Defence",
+    "Engineer",
+    "Architect",
+    "Consultant",
+    "HR Manager",
+    "Marketing Professional",
+    "Sales Professional",
+    "Research Scientist",
+    "Entrepreneur",
+    "Business Owner",
+    "Farmer",
+    "Student",
+    "Homemaker",
+    "Other"
+  ],
+  "Diet": [
+    "Vegetarian",
+    "Eggetarian",
+    "Non-vegetarian"
+  ],
+  "Star": [
+    "Ashwini",
+    "Bharani",
+    "Krittika",
+    "Rohini",
+    "Mrigashira",
+    "Ardra",
+    "Punarvasu",
+    "Pushya",
+    "Ashlesha",
+    "Magha",
+    "Purva Phalguni",
+    "Uttara Phalguni",
+    "Hasta",
+    "Chitra",
+    "Swati",
+    "Vishakha",
+    "Anuradha",
+    "Jyeshtha",
+    "Mula",
+    "Purva Ashadha",
+    "Uttara Ashadha",
+    "Shravana",
+    "Dhanishta",
+    "Shatabhisha",
+    "Purva Bhadrapada",
+    "Uttara Bhadrapada",
+    "Revati"
+  ],
+  "Rasi": [
+    "Mesha",
+    "Vrishabha",
+    "Mithuna",
+    "Karka",
+    "Simha",
+    "Kanya",
+    "Tula",
+    "Vrischika",
+    "Dhanu",
+    "Makara",
+    "Kumbha",
+    "Meena"
+  ],
+  "Caste": {
+    "Brahmin": [
+      "Iyer",
+      "Iyengar",
+      "Niyogi",
+      "Vaidiki",
+      "Smartha",
+      "Madhwa",
+      "Deshastha",
+      "Saraswat"
+    ],
+    "Reddy": [
+      "Panta",
+      "Motati",
+      "Pakanati"
+    ],
+    "Kamma": [
+      "Chowdary",
+      "Naidu"
+    ],
+    "Kapu": [
+      "Telaga",
+      "Balija",
+      "Ontari"
+    ],
+    "Vysya": [
+      "Arya Vysya",
+      "Komati"
+    ],
+    "Velama": [
+      "Padmanayaka"
+    ],
+    "Kshatriya": [
+      "Raju"
+    ],
+    "Yadava": [
+      "Golla"
+    ],
+    "Nair": [
+      "Menon",
+      "Pillai"
+    ],
+    "Gounder": [
+      "Kongu Vellala"
+    ],
+    "Mudaliar": [],
+    "Chettiar": [],
+    "Lingayat": [],
+    "Vokkaliga": [],
+    "Maratha": [],
+    "Rajput": []
+  },
+  "Country": [
+    {
+      "name": "India",
+      "code": "IN"
+    },
+    {
+      "name": "United States",
+      "code": "US"
+    },
+    {
+      "name": "United Kingdom",
+      "code": "GB"
+    },
+    {
+      "name": "Canada",
+      "code": "CA"
+    },
+    {
+      "name": "Australia",
+      "code": "AU"
+    },
+    {
+      "name": "New Zealand",
+      "code": "NZ"
+    },
+    {
+      "name": "United Arab Emirates",
+      "code": "AE"
+    },
+    {
+      "name": "Saudi Arabia",
+      "code": "SA"
+    },
+    {
+      "name": "Qatar",
+      "code": "QA"
+    },
+    {
+      "name": "Kuwait",
+      "code": "KW"
+    },
+    {
+      "name": "Oman",
+      "code": "OM"
+    },
+    {
+      "name": "Bahrain",
+      "code": "BH"
+    },
+    {
+      "name": "Singapore",
+      "code": "SG"
+    },
+    {
+      "name": "Malaysia",
+      "code": "MY"
+    },
+    {
+      "name": "Germany",
+      "code": "DE"
+    },
+    {
+      "name": "Ireland",
+      "code": "IE"
+    },
+    {
+      "name": "Netherlands",
+      "code": "NL"
+    },
+    {
+      "name": "France",
+      "code": "FR"
+    },
+    {
+      "name": "Switzerland",
+      "code": "CH"
+    },
+    {
+      "name": "Japan",
+      "code": "JP"
+    },
+    {
+      "name": "Nepal",
+      "code": "NP"
+    },
+    {
+      "name": "Sri Lanka",
+      "code": "LK"
+    }
+  ],
+  "IndiaStates": [
+    {
+      "name": "Andaman and Nicobar Islands",
+      "code": "AN",
+      "cities": []
+    },
+    {
+      "name": "Andhra Pradesh",
+      "code": "AP",
+      "cities": [
+        {
+          "name": "Visakhapatnam",
+          "towns": [
+            "Gajuwaka",
+            "Anandapuram",
+            "Bheemunipatnam"
+          ]
+        },
+        {
+          "name": "Vijayawada",
+          "towns": [
+            "Mangalagiri",
+            "Gannavaram",
+            "Kankipadu"
+          ]
+        },
+        {
+          "name": "Guntur",
+          "towns": [
+            "Tenali",
+            "Narasaraopet"
+          ]
+        },
+        {
+          "name": "Tirupati",
+          "towns": [
+            "Renigunta",
+            "Chandragiri"
+          ]
+        },
+        {
+          "name": "Nellore",
+          "towns": [
+            "Kavali"
+          ]
+        },
+        {
+          "name": "Kakinada",
+          "towns": [
+            "Peddapuram"
+          ]
+        },
+        {
+          "name": "Rajahmundry",
+          "towns": [
+            "Kovvur"
+          ]
+        },
+        {
+          "name": "Kurnool",
+          "towns": [
+            "Nandyal"
+          ]
+        },
+        {
+          "name": "Anantapur",
+          "towns": [
+            "Dharmavaram"
+          ]
+        },
+        {
+          "name": "Kadapa",
+          "towns": [
+            "Proddatur"
+          ]
+        },
+        {
+          "name": "Ongole",
+          "towns": [
+            "Chirala"
+          ]
+        },
+        {
+          "name": "Eluru",
+          "towns": [
+            "Bhimavaram"
+          ]
+        },
+        {
+          "name": "Srikakulam",
+          "towns": []
+        },
+        {
+          "name": "Vizianagaram",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Arunachal Pradesh",
+      "code": "AR",
+      "cities": []
+    },
+    {
+      "name": "Assam",
+      "code": "AS",
+      "cities": []
+    },
+    {
+      "name": "Bihar",
+      "code": "BR",
+      "cities": [
+        {
+          "name": "Patna",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Chandigarh",
+      "code": "CH",
+      "cities": [
+        {
+          "name": "Chandigarh",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Chhattisgarh",
+      "code": "CT",
+      "cities": []
+    },
+    {
+      "name": "Dadra and Nagar Haveli and Daman and Diu",
+      "code": "DH",
+      "cities": []
+    },
+    {
+      "name": "Delhi",
+      "code": "DL",
+      "cities": [
+        {
+          "name": "New Delhi",
+          "towns": [
+            "Dwarka",
+            "Rohini"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Goa",
+      "code": "GA",
+      "cities": [
+        {
+          "name": "Panaji",
+          "towns": []
+        },
+        {
+          "name": "Margao",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Gujarat",
+      "code": "GJ",
+      "cities": [
+        {
+          "name": "Ahmedabad",
+          "towns": []
+        },
+        {
+          "name": "Surat",
+          "towns": []
+        },
+        {
+          "name": "Vadodara",
+          "towns": []
+        },
+        {
+          "name": "Rajkot",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Haryana",
+      "code": "HR",
+      "cities": [
+        {
+          "name": "Gurugram",
+          "towns": []
+        },
+        {
+          "name": "Faridabad",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Himachal Pradesh",
+      "code": "HP",
+      "cities": []
+    },
+    {
+      "name": "Jammu and Kashmir",
+      "code": "JK",
+      "cities": []
+    },
+    {
+      "name": "Jharkhand",
+      "code": "JH",
+      "cities": []
+    },
+    {
+      "name": "Karnataka",
+      "code": "KA",
+      "cities": [
+        {
+          "name": "Bengaluru",
+          "towns": [
+            "Whitefield",
+            "Yelahanka",
+            "Jayanagar",
+            "Electronic City"
+          ]
+        },
+        {
+          "name": "Mysuru",
+          "towns": [
+            "Hunsur"
+          ]
+        },
+        {
+          "name": "Mangaluru",
+          "towns": [
+            "Udupi"
+          ]
+        },
+        {
+          "name": "Hubballi-Dharwad",
+          "towns": []
+        },
+        {
+          "name": "Belagavi",
+          "towns": []
+        },
+        {
+          "name": "Kalaburagi",
+          "towns": []
+        },
+        {
+          "name": "Davanagere",
+          "towns": []
+        },
+        {
+          "name": "Shivamogga",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Kerala",
+      "code": "KL",
+      "cities": [
+        {
+          "name": "Kochi",
+          "towns": [
+            "Aluva",
+            "Kakkanad"
+          ]
+        },
+        {
+          "name": "Thiruvananthapuram",
+          "towns": [
+            "Neyyattinkara"
+          ]
+        },
+        {
+          "name": "Kozhikode",
+          "towns": []
+        },
+        {
+          "name": "Thrissur",
+          "towns": [
+            "Guruvayur"
+          ]
+        },
+        {
+          "name": "Kollam",
+          "towns": []
+        },
+        {
+          "name": "Kannur",
+          "towns": []
+        },
+        {
+          "name": "Palakkad",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Ladakh",
+      "code": "LA",
+      "cities": []
+    },
+    {
+      "name": "Lakshadweep",
+      "code": "LD",
+      "cities": []
+    },
+    {
+      "name": "Madhya Pradesh",
+      "code": "MP",
+      "cities": [
+        {
+          "name": "Bhopal",
+          "towns": []
+        },
+        {
+          "name": "Indore",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Maharashtra",
+      "code": "MH",
+      "cities": [
+        {
+          "name": "Mumbai",
+          "towns": [
+            "Thane",
+            "Navi Mumbai",
+            "Andheri"
+          ]
+        },
+        {
+          "name": "Pune",
+          "towns": [
+            "Hinjewadi",
+            "Kharadi"
+          ]
+        },
+        {
+          "name": "Nagpur",
+          "towns": []
+        },
+        {
+          "name": "Nashik",
+          "towns": []
+        },
+        {
+          "name": "Aurangabad",
+          "towns": []
+        },
+        {
+          "name": "Solapur",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Manipur",
+      "code": "MN",
+      "cities": []
+    },
+    {
+      "name": "Meghalaya",
+      "code": "ML",
+      "cities": []
+    },
+    {
+      "name": "Mizoram",
+      "code": "MZ",
+      "cities": []
+    },
+    {
+      "name": "Nagaland",
+      "code": "NL",
+      "cities": []
+    },
+    {
+      "name": "Odisha",
+      "code": "OR",
+      "cities": [
+        {
+          "name": "Bhubaneswar",
+          "towns": []
+        },
+        {
+          "name": "Cuttack",
+          "towns": []
+        },
+        {
+          "name": "Berhampur",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Puducherry",
+      "code": "PY",
+      "cities": []
+    },
+    {
+      "name": "Punjab",
+      "code": "PB",
+      "cities": [
+        {
+          "name": "Ludhiana",
+          "towns": []
+        },
+        {
+          "name": "Amritsar",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Rajasthan",
+      "code": "RJ",
+      "cities": [
+        {
+          "name": "Jaipur",
+          "towns": []
+        },
+        {
+          "name": "Jodhpur",
+          "towns": []
+        },
+        {
+          "name": "Udaipur",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Sikkim",
+      "code": "SK",
+      "cities": []
+    },
+    {
+      "name": "Tamil Nadu",
+      "code": "TN",
+      "cities": [
+        {
+          "name": "Chennai",
+          "towns": [
+            "Tambaram",
+            "Avadi",
+            "Velachery",
+            "Anna Nagar"
+          ]
+        },
+        {
+          "name": "Coimbatore",
+          "towns": [
+            "Pollachi",
+            "Mettupalayam"
+          ]
+        },
+        {
+          "name": "Madurai",
+          "towns": []
+        },
+        {
+          "name": "Tiruchirappalli",
+          "towns": [
+            "Srirangam"
+          ]
+        },
+        {
+          "name": "Salem",
+          "towns": []
+        },
+        {
+          "name": "Tirunelveli",
+          "towns": []
+        },
+        {
+          "name": "Vellore",
+          "towns": []
+        },
+        {
+          "name": "Thanjavur",
+          "towns": [
+            "Kumbakonam"
+          ]
+        },
+        {
+          "name": "Erode",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Telangana",
+      "code": "TG",
+      "cities": [
+        {
+          "name": "Hyderabad",
+          "towns": [
+            "Gachibowli",
+            "Uppal",
+            "Secunderabad",
+            "Kukatpally",
+            "LB Nagar",
+            "Madhapur"
+          ]
+        },
+        {
+          "name": "Warangal",
+          "towns": [
+            "Hanamkonda",
+            "Kazipet"
+          ]
+        },
+        {
+          "name": "Karimnagar",
+          "towns": []
+        },
+        {
+          "name": "Nizamabad",
+          "towns": []
+        },
+        {
+          "name": "Khammam",
+          "towns": []
+        },
+        {
+          "name": "Nalgonda",
+          "towns": []
+        },
+        {
+          "name": "Mahbubnagar",
+          "towns": []
+        },
+        {
+          "name": "Siddipet",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Tripura",
+      "code": "TR",
+      "cities": []
+    },
+    {
+      "name": "Uttar Pradesh",
+      "code": "UP",
+      "cities": [
+        {
+          "name": "Lucknow",
+          "towns": []
+        },
+        {
+          "name": "Noida",
+          "towns": []
+        },
+        {
+          "name": "Varanasi",
+          "towns": []
+        },
+        {
+          "name": "Kanpur",
+          "towns": []
+        }
+      ]
+    },
+    {
+      "name": "Uttarakhand",
+      "code": "UK",
+      "cities": []
+    },
+    {
+      "name": "West Bengal",
+      "code": "WB",
+      "cities": [
+        {
+          "name": "Kolkata",
+          "towns": []
+        },
+        {
+          "name": "Howrah",
+          "towns": []
+        }
+      ]
+    }
+  ]
+}

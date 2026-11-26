@@ -23,4 +23,8 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Seed/metadata.seed.json" LogicalName="Matrimony.Infrastructure.Seed.metadata.seed.json" />
+  </ItemGroup>
+
 </Project>

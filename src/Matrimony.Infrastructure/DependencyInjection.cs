@@ -1,8 +1,10 @@
 using Matrimony.Application.Abstractions;
 using Matrimony.Application.Auth;
+using Matrimony.Application.Metadata;
 using Matrimony.Application.Profiles;
 using Matrimony.Infrastructure.Identity;
 using Matrimony.Infrastructure.Messaging;
+using Matrimony.Infrastructure.Metadata;
 using Matrimony.Infrastructure.Persistence;
 using Matrimony.Infrastructure.Profiles;
 using Matrimony.Infrastructure.Security;
@@ -56,6 +58,8 @@ public static class DependencyInjection
         services.AddScoped<TokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<IMetadataService, MetadataService>();
+        services.AddMemoryCache();
 
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<ISmsSender, ConsoleSmsSender>(); // swapped for a DLT-registered gateway before launch
@@ -71,13 +75,52 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>Creates the roles every environment needs. Safe to run on every start.</summary>
+    /// <summary>
+    /// Creates the roles, the starter dropdown lists and (once) the first Site Admin.
+    /// Safe to run on every start: each step only acts when its data is missing.
+    /// </summary>
     public static async Task SeedAsync(this IServiceProvider services)
     {
         using var scope = services.CreateScope();
-        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+        var sp = scope.ServiceProvider;
+
+        var roles = sp.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
         foreach (var name in Roles.All)
             if (!await roles.RoleExistsAsync(name))
                 await roles.CreateAsync(new IdentityRole<Guid>(name) { Id = Guid.CreateVersion7() });
+
+        await MetadataSeeder.SeedAsync(sp.GetRequiredService<AppDbContext>(), sp.GetRequiredService<TimeProvider>());
+        await BootstrapAdminAsync(sp);
+    }
+
+    /// <summary>
+    /// Creates the first Site Admin from <c>Bootstrap:*</c> settings when no admin exists yet.
+    /// Admins are never created through sign-up. After the first admin exists these settings are ignored
+    /// and should be removed from the environment.
+    /// </summary>
+    private static async Task BootstrapAdminAsync(IServiceProvider sp)
+    {
+        var o = sp.GetRequiredService<IConfiguration>().GetSection(BootstrapOptions.SectionName).Get<BootstrapOptions>();
+        if (o is null || string.IsNullOrWhiteSpace(o.AdminEmail) || string.IsNullOrWhiteSpace(o.AdminPassword)) return;
+
+        var users = sp.GetRequiredService<UserManager<AppUser>>();
+        if ((await users.GetUsersInRoleAsync(Roles.Admin)).Count > 0) return;
+
+        var phone = PhoneNumbers.Normalize(o.AdminPhone)
+            ?? throw new InvalidOperationException("Bootstrap:AdminPhone must be a valid phone number.");
+        var admin = new AppUser
+        {
+            Id = Guid.CreateVersion7(),
+            UserName = phone,
+            PhoneNumber = phone,
+            PhoneNumberConfirmed = true,
+            Email = o.AdminEmail.Trim().ToLowerInvariant(),
+            EmailConfirmed = true,
+            CreatedAt = sp.GetRequiredService<TimeProvider>().GetUtcNow(),
+        };
+        var created = await users.CreateAsync(admin, o.AdminPassword);
+        if (!created.Succeeded)
+            throw new InvalidOperationException("Could not create the bootstrap admin: " + string.Join("; ", created.Errors.Select(e => e.Description)));
+        await users.AddToRoleAsync(admin, Roles.Admin);
     }
 }

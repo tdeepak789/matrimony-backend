@@ -24,6 +24,7 @@ builder.Host.UseSerilog((ctx, services, cfg) => cfg
 
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.ContentRootPath);
 
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();

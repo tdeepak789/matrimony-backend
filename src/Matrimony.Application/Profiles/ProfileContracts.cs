@@ -10,7 +10,7 @@ public sealed record UpdateBasicsRequest(
     DateOnly DateOfBirth,
     TimeOnly? TimeOfBirth,
     MaritalStatus MaritalStatus,
-    [Required, StringLength(40)] string MotherTongue,
+    Guid MotherTongueId,
     [Range(120, 230)] int HeightCm);
 
 public sealed record MyProfileResponse(
@@ -22,6 +22,7 @@ public sealed record MyProfileResponse(
     DateOnly? DateOfBirth,
     TimeOnly? TimeOfBirth,
     MaritalStatus? MaritalStatus,
+    Guid? MotherTongueId,
     string? MotherTongue,
     int? HeightCm,
     bool BasicsCompleted);

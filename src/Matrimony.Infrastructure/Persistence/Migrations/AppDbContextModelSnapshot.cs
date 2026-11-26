@@ -22,6 +22,42 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Matrimony.Domain.Audit.AuditLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("action");
+
+                    b.Property<Guid>("ActorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("details");
+
+                    b.HasKey("Id")
+                        .HasName("pk_audit_logs");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_audit_logs_created_at");
+
+                    b.ToTable("audit_logs", (string)null);
+                });
+
             modelBuilder.Entity("Matrimony.Domain.Members.MemberProfile", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -66,10 +102,9 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("marital_status");
 
-                    b.Property<string>("MotherTongue")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
-                        .HasColumnName("mother_tongue");
+                    b.Property<Guid?>("MotherTongueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("mother_tongue_id");
 
                     b.Property<TimeOnly?>("TimeOfBirth")
                         .HasColumnType("time without time zone")
@@ -81,6 +116,9 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
 
                     b.HasKey("UserId")
                         .HasName("pk_member_profiles");
+
+                    b.HasIndex("MotherTongueId")
+                        .HasDatabaseName("ix_member_profiles_mother_tongue_id");
 
                     b.ToTable("member_profiles", (string)null);
                 });
@@ -147,6 +185,70 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_outbox_messages_status_next_attempt_at");
 
                     b.ToTable("outbox_messages", (string)null);
+                });
+
+            modelBuilder.Entity("Matrimony.Domain.Metadata.MetadataOption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("category");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("normalized_name");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("parent_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_metadata_options");
+
+                    b.HasIndex("ParentId")
+                        .HasDatabaseName("ix_metadata_options_parent_id");
+
+                    b.HasIndex("Category", "ParentId", "DisplayOrder")
+                        .HasDatabaseName("ix_metadata_options_category_parent_id_display_order");
+
+                    b.HasIndex("Category", "ParentId", "NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("ix_metadata_options_category_parent_id_normalized_name");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("Category", "ParentId", "NormalizedName"), false);
+
+                    b.ToTable("metadata_options", (string)null);
                 });
 
             modelBuilder.Entity("Matrimony.Domain.Security.OtpChallenge", b =>
@@ -509,12 +611,27 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Matrimony.Domain.Members.MemberProfile", b =>
                 {
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("MotherTongueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_mother_tongue_id");
+
                     b.HasOne("Matrimony.Infrastructure.Identity.AppUser", null)
                         .WithOne()
                         .HasForeignKey("Matrimony.Domain.Members.MemberProfile", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_member_profiles_users_user_id");
+                });
+
+            modelBuilder.Entity("Matrimony.Domain.Metadata.MetadataOption", b =>
+                {
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_metadata_options_metadata_options_parent_id");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

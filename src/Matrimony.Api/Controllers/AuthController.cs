@@ -9,6 +9,7 @@ namespace Matrimony.Api.Controllers;
 [ApiController]
 [Route("api/v1/auth")]
 [Produces("application/json")]
+[Consumes("application/json")]
 [EnableRateLimiting("auth")]
 public class AuthController(IAuthService auth, IWebHostEnvironment env) : ControllerBase
 {

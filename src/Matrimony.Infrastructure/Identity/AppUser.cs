@@ -19,3 +19,12 @@ public static class Roles
 
     public static readonly string[] All = [Member, Manager, Admin];
 }
+
+/// <summary>One-time creation of the first Site Admin. Supply through secrets; remove once the admin exists.</summary>
+public sealed class BootstrapOptions
+{
+    public const string SectionName = "Bootstrap";
+    public string? AdminEmail { get; set; }
+    public string? AdminPhone { get; set; }
+    public string? AdminPassword { get; set; }
+}

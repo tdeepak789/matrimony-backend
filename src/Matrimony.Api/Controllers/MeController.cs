@@ -11,6 +11,7 @@ namespace Matrimony.Api.Controllers;
 [Authorize]
 [Route("api/v1/me")]
 [Produces("application/json")]
+[Consumes("application/json")]
 public class MeController(IAuthService auth, IProfileService profiles) : ControllerBase
 {
     [HttpGet]

@@ -17,7 +17,8 @@ public class MemberProfile
     public DateOnly? DateOfBirth { get; set; }
     public TimeOnly? TimeOfBirth { get; set; }
     public MaritalStatus? MaritalStatus { get; set; }
-    public string? MotherTongue { get; set; }
+    /// <summary>Points at a <c>MotherTongue</c> metadata option.</summary>
+    public Guid? MotherTongueId { get; set; }
     public int? HeightCm { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
@@ -25,5 +26,5 @@ public class MemberProfile
 
     public bool BasicsCompleted =>
         !string.IsNullOrWhiteSpace(FirstName) && !string.IsNullOrWhiteSpace(LastName) && Gender is not null &&
-        DateOfBirth is not null && MaritalStatus is not null && !string.IsNullOrWhiteSpace(MotherTongue) && HeightCm is not null;
+        DateOfBirth is not null && MaritalStatus is not null && MotherTongueId is not null && HeightCm is not null;
 }
