@@ -25,6 +25,9 @@ public sealed class ProfileService(AppDbContext db, TimeProvider time) : IProfil
         Require(options, request.MotherTongueId, MetadataCategory.MotherTongue, "mother tongue");
 
         var p = await LoadAsync(userId, ct);
+        // Date of birth is set once; later changes go through a support request (identity check).
+        if (p.DateOfBirth is not null && p.DateOfBirth != request.DateOfBirth)
+            throw new AppException("dob_locked", "Your date of birth cannot be changed here. Please raise a support request.");
         p.FirstName = request.FirstName.Trim();
         p.LastName = request.LastName.Trim();
         p.Gender = request.Gender;
