@@ -144,14 +144,29 @@ public sealed class MetadataService(AppDbContext db, IMemoryCache cache, TimePro
     private async Task<Dictionary<Guid, int>> UsageAsync(MetadataCategory category, IReadOnlyCollection<Guid> ids, CancellationToken ct)
     {
         if (ids.Count == 0) return [];
-        return category switch
+        var p = db.MemberProfiles.AsNoTracking();
+        IQueryable<Guid?> refs = category switch
         {
-            MetadataCategory.MotherTongue => await db.MemberProfiles.AsNoTracking()
-                .Where(p => p.MotherTongueId != null && ids.Contains(p.MotherTongueId.Value))
-                .GroupBy(p => p.MotherTongueId!.Value).Select(g => new { g.Key, Count = g.Count() })
-                .ToDictionaryAsync(x => x.Key, x => x.Count, ct),
-            _ => [],
+            MetadataCategory.MotherTongue => p.Select(x => x.MotherTongueId),
+            MetadataCategory.Caste => p.Select(x => x.CasteId),
+            MetadataCategory.SubCaste => p.Select(x => x.SubCasteId),
+            MetadataCategory.Star => p.Select(x => x.StarId),
+            MetadataCategory.Rasi => p.Select(x => x.RasiId),
+            MetadataCategory.Education => p.Select(x => x.EducationId),
+            MetadataCategory.OccupationType => p.Select(x => x.OccupationTypeId),
+            MetadataCategory.Occupation => p.Select(x => x.OccupationId),
+            MetadataCategory.Diet => p.Select(x => x.DietId),
+            MetadataCategory.Country => p.Select(x => x.WorkCountryId),
+            // States, cities and towns can be used as a native place or a work place.
+            MetadataCategory.State => p.Select(x => x.NativeStateId).Concat(p.Select(x => x.WorkStateId)),
+            MetadataCategory.City => p.Select(x => x.NativeCityId).Concat(p.Select(x => x.WorkCityId)),
+            MetadataCategory.Town => p.Select(x => x.NativeTownId).Concat(p.Select(x => x.WorkTownId)),
+            _ => Enumerable.Empty<Guid?>().AsQueryable(),
         };
+        if (refs is EnumerableQuery) return [];
+        return await refs.Where(id => id != null && ids.Contains(id.Value))
+            .GroupBy(id => id!.Value).Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count, ct);
     }
 
     private async Task EnsureUniqueAsync(MetadataCategory category, Guid? parentId, string name, Guid? exceptId, CancellationToken ct)

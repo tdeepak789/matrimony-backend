@@ -64,6 +64,19 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
+                    b.Property<string>("About")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("about");
+
+                    b.Property<int?>("AnnualIncomeLakh")
+                        .HasColumnType("integer")
+                        .HasColumnName("annual_income_lakh");
+
+                    b.Property<Guid?>("CasteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("caste_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -78,6 +91,14 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("date_of_birth");
 
+                    b.Property<Guid?>("DietId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("diet_id");
+
+                    b.Property<Guid?>("EducationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("education_id");
+
                     b.Property<string>("FirstName")
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)")
@@ -87,6 +108,11 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)")
                         .HasColumnName("gender");
+
+                    b.Property<string>("Gothram")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("gothram");
 
                     b.Property<int?>("HeightCm")
                         .HasColumnType("integer")
@@ -106,6 +132,44 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("mother_tongue_id");
 
+                    b.Property<Guid?>("NativeCityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("native_city_id");
+
+                    b.Property<Guid?>("NativeStateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("native_state_id");
+
+                    b.Property<Guid?>("NativeTownId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("native_town_id");
+
+                    b.Property<Guid?>("OccupationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("occupation_id");
+
+                    b.Property<Guid?>("OccupationTypeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("occupation_type_id");
+
+                    b.Property<string>("PhotoVisibility")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("photo_visibility");
+
+                    b.Property<Guid?>("RasiId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rasi_id");
+
+                    b.Property<Guid?>("StarId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("star_id");
+
+                    b.Property<Guid?>("SubCasteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sub_caste_id");
+
                     b.Property<TimeOnly?>("TimeOfBirth")
                         .HasColumnType("time without time zone")
                         .HasColumnName("time_of_birth");
@@ -114,13 +178,127 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
+                    b.Property<Guid?>("WorkCityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_city_id");
+
+                    b.Property<string>("WorkCityText")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("work_city_text");
+
+                    b.Property<Guid?>("WorkCountryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_country_id");
+
+                    b.Property<Guid?>("WorkStateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_state_id");
+
+                    b.Property<Guid?>("WorkTownId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_town_id");
+
                     b.HasKey("UserId")
                         .HasName("pk_member_profiles");
+
+                    b.HasIndex("CasteId")
+                        .HasDatabaseName("ix_member_profiles_caste_id");
+
+                    b.HasIndex("DietId")
+                        .HasDatabaseName("ix_member_profiles_diet_id");
+
+                    b.HasIndex("EducationId")
+                        .HasDatabaseName("ix_member_profiles_education_id");
 
                     b.HasIndex("MotherTongueId")
                         .HasDatabaseName("ix_member_profiles_mother_tongue_id");
 
+                    b.HasIndex("NativeCityId")
+                        .HasDatabaseName("ix_member_profiles_native_city_id");
+
+                    b.HasIndex("NativeStateId")
+                        .HasDatabaseName("ix_member_profiles_native_state_id");
+
+                    b.HasIndex("NativeTownId")
+                        .HasDatabaseName("ix_member_profiles_native_town_id");
+
+                    b.HasIndex("OccupationId")
+                        .HasDatabaseName("ix_member_profiles_occupation_id");
+
+                    b.HasIndex("OccupationTypeId")
+                        .HasDatabaseName("ix_member_profiles_occupation_type_id");
+
+                    b.HasIndex("RasiId")
+                        .HasDatabaseName("ix_member_profiles_rasi_id");
+
+                    b.HasIndex("StarId")
+                        .HasDatabaseName("ix_member_profiles_star_id");
+
+                    b.HasIndex("SubCasteId")
+                        .HasDatabaseName("ix_member_profiles_sub_caste_id");
+
+                    b.HasIndex("WorkCityId")
+                        .HasDatabaseName("ix_member_profiles_work_city_id");
+
+                    b.HasIndex("WorkCountryId")
+                        .HasDatabaseName("ix_member_profiles_work_country_id");
+
+                    b.HasIndex("WorkStateId")
+                        .HasDatabaseName("ix_member_profiles_work_state_id");
+
+                    b.HasIndex("WorkTownId")
+                        .HasDatabaseName("ix_member_profiles_work_town_id");
+
                     b.ToTable("member_profiles", (string)null);
+                });
+
+            modelBuilder.Entity("Matrimony.Domain.Members.ProfilePhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<string>("LargeKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("large_key");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("ThumbKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("thumb_key");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("Id")
+                        .HasName("pk_profile_photos");
+
+                    b.HasIndex("UserId", "SortOrder")
+                        .HasDatabaseName("ix_profile_photos_user_id_sort_order");
+
+                    b.ToTable("profile_photos", (string)null);
                 });
 
             modelBuilder.Entity("Matrimony.Domain.Messaging.OutboxMessage", b =>
@@ -613,9 +791,75 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
                 {
                     b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
                         .WithMany()
+                        .HasForeignKey("CasteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_caste_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("DietId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_diet_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("EducationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_education_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
                         .HasForeignKey("MotherTongueId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_member_profiles_metadata_options_mother_tongue_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("NativeCityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_native_city_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("NativeStateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_native_state_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("NativeTownId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_native_town_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("OccupationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_occupation_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("OccupationTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_occupation_type_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("RasiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_rasi_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("StarId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_star_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("SubCasteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_sub_caste_id");
 
                     b.HasOne("Matrimony.Infrastructure.Identity.AppUser", null)
                         .WithOne()
@@ -623,6 +867,40 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_member_profiles_users_user_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("WorkCityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_work_city_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("WorkCountryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_work_country_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("WorkStateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_work_state_id");
+
+                    b.HasOne("Matrimony.Domain.Metadata.MetadataOption", null)
+                        .WithMany()
+                        .HasForeignKey("WorkTownId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_member_profiles_metadata_options_work_town_id");
+                });
+
+            modelBuilder.Entity("Matrimony.Domain.Members.ProfilePhoto", b =>
+                {
+                    b.HasOne("Matrimony.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_profile_photos_users_user_id");
                 });
 
             modelBuilder.Entity("Matrimony.Domain.Metadata.MetadataOption", b =>

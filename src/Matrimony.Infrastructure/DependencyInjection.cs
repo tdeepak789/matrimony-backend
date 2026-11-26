@@ -59,6 +59,9 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IMetadataService, MetadataService>();
+        services.AddScoped<IPhotoService, PhotoService>();
+        services.AddOptions<PhotoOptions>().Bind(config.GetSection(PhotoOptions.SectionName))
+            .Validate(o => o.UrlSigningKey.Length >= 32, "Photos:UrlSigningKey must be at least 32 characters.").ValidateOnStart();
         services.AddMemoryCache();
 
         services.AddScoped<IEmailSender, SmtpEmailSender>();

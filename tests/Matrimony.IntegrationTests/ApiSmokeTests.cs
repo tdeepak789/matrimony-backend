@@ -15,6 +15,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:SigningKey", "test-only-signing-key-0123456789abcdefghij");
         builder.UseSetting("Otp:HmacKey", "test-only-otp-hmac-key");
         builder.UseSetting("Database:SeedOnStartup", "false");
+        builder.UseSetting("Photos:UrlSigningKey", "test-only-photo-url-signing-key-0123456789");
         builder.UseSetting("Storage:LocalRootPath", Path.Combine(Path.GetTempPath(), "matrimony-it-files"));
     }
 }

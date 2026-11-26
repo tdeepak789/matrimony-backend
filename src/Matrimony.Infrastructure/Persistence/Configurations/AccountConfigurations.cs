@@ -16,11 +16,34 @@ internal sealed class MemberProfileConfiguration : IEntityTypeConfiguration<Memb
         b.HasOne<AppUser>().WithOne().HasForeignKey<MemberProfile>(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
         b.Property(p => p.FirstName).HasMaxLength(60);
         b.Property(p => p.LastName).HasMaxLength(60);
-        b.HasOne<Matrimony.Domain.Metadata.MetadataOption>().WithMany().HasForeignKey(p => p.MotherTongueId).OnDelete(DeleteBehavior.Restrict);
+        b.Property(p => p.Gothram).HasMaxLength(60);
+        b.Property(p => p.WorkCityText).HasMaxLength(80);
+        b.Property(p => p.About).HasMaxLength(1000);
         b.Property(p => p.CreatedFor).HasConversion<string>().HasMaxLength(20);
         b.Property(p => p.Gender).HasConversion<string>().HasMaxLength(10);
         b.Property(p => p.MaritalStatus).HasConversion<string>().HasMaxLength(20);
+        b.Property(p => p.PhotoVisibility).HasConversion<string>().HasMaxLength(20);
         b.Ignore(p => p.BasicsCompleted);
+
+        // Every list value is a foreign key to metadata_options. Restrict: a value in use cannot be deleted.
+        void Option(System.Linq.Expressions.Expression<Func<MemberProfile, object?>> key)
+            => b.HasOne<Matrimony.Domain.Metadata.MetadataOption>().WithMany().HasForeignKey(key).OnDelete(DeleteBehavior.Restrict);
+        Option(p => p.MotherTongueId);
+        Option(p => p.CasteId);
+        Option(p => p.SubCasteId);
+        Option(p => p.StarId);
+        Option(p => p.RasiId);
+        Option(p => p.EducationId);
+        Option(p => p.OccupationTypeId);
+        Option(p => p.OccupationId);
+        Option(p => p.NativeStateId);
+        Option(p => p.NativeCityId);
+        Option(p => p.NativeTownId);
+        Option(p => p.WorkCountryId);
+        Option(p => p.WorkStateId);
+        Option(p => p.WorkCityId);
+        Option(p => p.WorkTownId);
+        Option(p => p.DietId);
     }
 }
 
@@ -91,5 +114,18 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<Matrimony
         b.Property(a => a.Action).HasMaxLength(60);
         b.Property(a => a.Details).HasMaxLength(1000);
         b.HasIndex(a => a.CreatedAt);
+    }
+}
+
+internal sealed class ProfilePhotoConfiguration : IEntityTypeConfiguration<ProfilePhoto>
+{
+    public void Configure(EntityTypeBuilder<ProfilePhoto> b)
+    {
+        b.ToTable("profile_photos");
+        b.HasKey(p => p.Id);
+        b.HasOne<AppUser>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Property(p => p.LargeKey).HasMaxLength(200);
+        b.Property(p => p.ThumbKey).HasMaxLength(200);
+        b.HasIndex(p => new { p.UserId, p.SortOrder });
     }
 }
