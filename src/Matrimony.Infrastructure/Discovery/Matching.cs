@@ -1,7 +1,9 @@
 using Matrimony.Application.Common;
 using Matrimony.Application.Discovery;
 using Matrimony.Domain.Matching;
+using Matrimony.Application.Subscriptions;
 using Matrimony.Domain.Members;
+using Matrimony.Domain.Subscriptions;
 
 namespace Matrimony.Infrastructure.Discovery;
 
@@ -20,6 +22,31 @@ internal sealed class ScoredProfile
 internal static class Matching
 {
     private sealed record IdList(List<Guid> Ids);
+
+    /// <summary>Criteria that read a plan-lockable field, so a viewer cannot filter or score on a field they cannot see.</summary>
+    private static readonly (string Field, string Label, Func<PartnerCriteria, bool> Used, Func<PartnerCriteria, PartnerCriteria> Clear)[] Gated =
+    [
+        (ProfileFields.Income, "income", c => c.IncomeMinLakh is not null || c.IncomeMaxLakh is not null, c => c with { IncomeMinLakh = null, IncomeMaxLakh = null }),
+        (ProfileFields.Height, "height", c => c.HeightMinCm is not null || c.HeightMaxCm is not null, c => c with { HeightMinCm = null, HeightMaxCm = null }),
+        (ProfileFields.Education, "education", c => c.EducationIds is { Count: > 0 }, c => c with { EducationIds = [] }),
+        (ProfileFields.OccupationType, "occupation type", c => c.OccupationTypeIds is { Count: > 0 }, c => c with { OccupationTypeIds = [] }),
+        (ProfileFields.Occupation, "occupation", c => c.OccupationIds is { Count: > 0 }, c => c with { OccupationIds = [] }),
+        (ProfileFields.Diet, "food habit", c => c.DietIds is { Count: > 0 }, c => c with { DietIds = [] }),
+        (ProfileFields.WorkPlace, "work place", c => c.WorkCountryIds is { Count: > 0 }, c => c with { WorkCountryIds = [] }),
+        (ProfileFields.NativePlace, "native place", c => c.NativeStateIds is { Count: > 0 }, c => c with { NativeStateIds = [] }),
+    ];
+
+    /// <summary>Rejects search filters on fields the viewer's plan locks (otherwise values could be inferred).</summary>
+    public static void EnsureNoLockedFilters(PartnerCriteria c, EffectivePlan plan)
+    {
+        var used = Gated.Where(g => plan.IsLocked(g.Field) && g.Used(c)).Select(g => g.Label).ToList();
+        if (used.Count > 0)
+            throw new AppException("filter_locked", $"Your plan does not include filtering by {string.Join(", ", used)}. Upgrade to use these filters.", 403);
+    }
+
+    /// <summary>Drops preference criteria on locked fields, so the match % does not reveal them either.</summary>
+    public static PartnerCriteria WithoutLocked(PartnerCriteria c, EffectivePlan plan)
+        => Gated.Where(g => plan.IsLocked(g.Field)).Aggregate(c, (acc, g) => g.Clear(acc));
 
     public static int Age(DateOnly dob, DateOnly today)
     {

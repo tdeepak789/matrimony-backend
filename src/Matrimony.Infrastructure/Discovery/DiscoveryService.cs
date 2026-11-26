@@ -15,7 +15,9 @@ public sealed class DiscoveryService(AppDbContext db, MemberDirectory directory,
     {
         var viewer = await directory.ViewerAsync(viewerId, ct);
         var filters = Matching.Normalize(request.Filters ?? new PartnerCriteria());
-        var prefs = await LoadCriteriaAsync(viewerId, ct);
+        var plan = await directory.PlanAsync(viewerId, ct);
+        Matching.EnsureNoLockedFilters(filters, plan);
+        var prefs = Matching.WithoutLocked(await LoadCriteriaAsync(viewerId, ct), plan);
         var today = directory.Today;
 
         var query = Matching.Filter(directory.Visible(viewer), filters, today);
@@ -46,15 +48,60 @@ public sealed class DiscoveryService(AppDbContext db, MemberDirectory directory,
                 .FirstOrDefaultAsync(ct)
             ?? throw new AppException("not_found", "This profile is not available.", 404);
 
-        var prefs = await LoadCriteriaAsync(viewerId, ct);
-        var (card, photos, p) = (await directory.BuildAsync(viewerId, [profile], prefs, allPhotos: true, ct))[0];
+        return await ToViewAsync(viewerId, profile, ct);
+    }
+
+    public async Task<ProfileView> GetSharedProfileAsync(Guid viewerId, string token, CancellationToken ct)
+    {
+        await directory.ViewerAsync(viewerId, ct);
+        var ownerId = await db.ShareLinks.AsNoTracking()
+            .Where(l => l.Token == token && l.RevokedAt == null).Select(l => (Guid?)l.UserId).FirstOrDefaultAsync(ct);
+        if (ownerId == viewerId) throw new AppException("own_profile", "This is your own share link.", 409);
+        var profile = ownerId is null ? null : await directory.Shareable(viewerId).FirstOrDefaultAsync(p => p.UserId == ownerId, ct);
+
+        // The owner's plan must still include sharing; a switched-off feature behaves like a revoked link.
+        if (profile is null || !(await directory.PlanAsync(profile.UserId, ct)).Has(Domain.Subscriptions.PlanFeatures.ShareProfileLink))
+            throw new AppException("not_found", "This link is no longer valid.", 404);
+        return await ToViewAsync(viewerId, profile, ct);
+    }
+
+    /// <summary>Full profile for the viewer: plan locks, photo limits and contact rules applied.</summary>
+    private async Task<ProfileView> ToViewAsync(Guid viewerId, Domain.Members.MemberProfile profile, CancellationToken ct)
+    {
+        var plan = await directory.PlanAsync(viewerId, ct);
+        var prefs = Matching.WithoutLocked(await LoadCriteriaAsync(viewerId, ct), plan);
+        var built = (await directory.BuildAsync(viewerId, [profile], prefs, allPhotos: true, ct))[0];
+        var p = built.Profile;
+        bool L(string field) => plan.IsLocked(field);
 
         var extra = new[] { p.OccupationTypeId, p.DietId }.Where(i => i is not null).Select(i => i!.Value).ToList();
         var names = await db.MetadataOptions.AsNoTracking().Where(o => extra.Contains(o.Id)).ToDictionaryAsync(o => o.Id, o => o.Name, ct);
         NamedRef? N(Guid? id) => id is not null && names.TryGetValue(id.Value, out var n) ? new NamedRef(id.Value, n) : null;
 
-        return new ProfileView(card, p.CreatedFor, p.TimeOfBirth, p.Gothram, N(p.OccupationTypeId), p.AnnualIncomeLakh, N(p.DietId), p.About,
-            photos, Matching.Evaluate(prefs, p, directory.Today));
+        // Contact details: by plan, and for "after accepted" only once an interest between the two is accepted.
+        var accepted = built.Pair.Any(i => i.Status == InterestStatus.Accepted);
+        var contactState = plan.ContactAccess switch
+        {
+            Domain.Subscriptions.PlanContactAccess.Always => ContactState.Visible,
+            Domain.Subscriptions.PlanContactAccess.AfterAccepted => accepted ? ContactState.Visible : ContactState.AfterAcceptance,
+            _ => ContactState.Locked,
+        };
+        ContactInfo? contact = null;
+        if (contactState == ContactState.Visible)
+        {
+            var u = await db.Users.AsNoTracking().Where(x => x.Id == p.UserId).Select(x => new { x.PhoneNumber, x.Email }).FirstAsync(ct);
+            contact = new ContactInfo(u.PhoneNumber, u.Email);
+        }
+
+        return new ProfileView(built.Card, p.CreatedFor,
+            L(Domain.Subscriptions.ProfileFields.TimeOfBirth) ? null : p.TimeOfBirth,
+            L(Domain.Subscriptions.ProfileFields.Gothram) ? null : p.Gothram,
+            L(Domain.Subscriptions.ProfileFields.OccupationType) ? null : N(p.OccupationTypeId),
+            L(Domain.Subscriptions.ProfileFields.Income) ? null : p.AnnualIncomeLakh,
+            L(Domain.Subscriptions.ProfileFields.Diet) ? null : N(p.DietId),
+            L(Domain.Subscriptions.ProfileFields.About) ? null : p.About,
+            built.Photos, built.MorePhotosLocked, contactState, contact,
+            Matching.Evaluate(prefs, p, directory.Today));
     }
 
     public async Task<PartnerCriteria> GetPreferencesAsync(Guid userId, CancellationToken ct)

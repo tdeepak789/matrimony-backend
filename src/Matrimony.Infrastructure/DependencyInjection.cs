@@ -61,6 +61,10 @@ public static class DependencyInjection
         services.AddScoped<IMetadataService, MetadataService>();
         services.AddScoped<PhotoService>();
         services.AddScoped<IPhotoService>(sp => sp.GetRequiredService<PhotoService>());
+        services.AddScoped<Subscriptions.PlanResolver>();
+        services.AddScoped<Application.Subscriptions.IPlanResolver>(sp => sp.GetRequiredService<Subscriptions.PlanResolver>());
+        services.AddScoped<Application.Subscriptions.ISubscriptionService, Subscriptions.SubscriptionService>();
+        services.AddHostedService<Subscriptions.SubscriptionExpiryWorker>();
         services.AddScoped<Discovery.MemberDirectory>();
         services.AddScoped<Application.Discovery.IDiscoveryService, Discovery.DiscoveryService>();
         services.AddScoped<Application.Discovery.IInterestService, Discovery.InterestService>();
@@ -98,6 +102,7 @@ public static class DependencyInjection
                 await roles.CreateAsync(new IdentityRole<Guid>(name) { Id = Guid.CreateVersion7() });
 
         await MetadataSeeder.SeedAsync(sp.GetRequiredService<AppDbContext>(), sp.GetRequiredService<TimeProvider>());
+        await Subscriptions.PlanSeeder.SeedAsync(sp.GetRequiredService<AppDbContext>(), sp.GetRequiredService<TimeProvider>());
         await BootstrapAdminAsync(sp);
         await Seed.DemoMemberSeeder.SeedAsync(sp); // development only: needs DemoData settings
     }

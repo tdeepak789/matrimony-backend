@@ -27,6 +27,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Matrimony.Domain.Social.ShortlistEntry> Shortlists => Set<Matrimony.Domain.Social.ShortlistEntry>();
     public DbSet<Matrimony.Domain.Social.Block> Blocks => Set<Matrimony.Domain.Social.Block>();
     public DbSet<Matrimony.Domain.Social.ProfileReport> ProfileReports => Set<Matrimony.Domain.Social.ProfileReport>();
+    public DbSet<Matrimony.Domain.Subscriptions.Plan> Plans => Set<Matrimony.Domain.Subscriptions.Plan>();
+    public DbSet<Matrimony.Domain.Subscriptions.MemberSubscription> MemberSubscriptions => Set<Matrimony.Domain.Subscriptions.MemberSubscription>();
+    public DbSet<Matrimony.Domain.Subscriptions.UpgradeRequest> UpgradeRequests => Set<Matrimony.Domain.Subscriptions.UpgradeRequest>();
+    public DbSet<Matrimony.Domain.Subscriptions.ShareLink> ShareLinks => Set<Matrimony.Domain.Subscriptions.ShareLink>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {

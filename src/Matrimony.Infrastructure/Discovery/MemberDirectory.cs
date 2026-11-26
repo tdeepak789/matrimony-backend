@@ -1,6 +1,9 @@
 using Matrimony.Application.Common;
 using Matrimony.Application.Discovery;
 using Matrimony.Application.Profiles;
+using Matrimony.Application.Subscriptions;
+using Matrimony.Domain.Subscriptions;
+using Matrimony.Infrastructure.Subscriptions;
 using Matrimony.Domain.Members;
 using Matrimony.Domain.Social;
 using Matrimony.Infrastructure.Persistence;
@@ -13,9 +16,27 @@ namespace Matrimony.Infrastructure.Discovery;
 /// Who may see whom, and how a profile is shown to a given viewer. Every endpoint that returns another
 /// member goes through here, so the visibility, block and photo-privacy rules live in one place.
 /// </summary>
-public sealed class MemberDirectory(AppDbContext db, PhotoService photos, TimeProvider time)
+/// <summary>A member as shown to one viewer, after privacy and plan rules.</summary>
+public sealed record BuiltMember(MemberCard Card, IReadOnlyList<ProfilePhotoUrl> Photos, int MorePhotosLocked, MemberProfile Profile, IReadOnlyList<Interest> Pair);
+
+public sealed class MemberDirectory(AppDbContext db, PhotoService photos, PlanResolver plans, TimeProvider time)
 {
     public DateOnly Today => DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+
+    public Task<EffectivePlan> PlanAsync(Guid viewerId, CancellationToken ct) => plans.ForUserAsync(viewerId, ct);
+
+    /// <summary>
+    /// Members reachable through a share link: active, basics and tradition complete, not blocked either way.
+    /// No gender rule, so families can share a profile with relatives who are members.
+    /// </summary>
+    public IQueryable<MemberProfile> Shareable(Guid viewerId)
+        => db.MemberProfiles.AsNoTracking()
+            .Where(p => p.UserId != viewerId && db.Users.Any(u => u.Id == p.UserId && u.IsActive)
+                && p.FirstName != null && p.LastName != null && p.DateOfBirth != null && p.Gender != null && p.MaritalStatus != null
+                && p.MotherTongueId != null && p.HeightCm != null
+                && p.CasteId != null && p.Gothram != null && p.StarId != null && p.RasiId != null
+                && (p.SubCasteId != null || !db.MetadataOptions.Any(o => o.ParentId == p.CasteId && o.IsActive))
+                && !db.Blocks.Any(b => (b.BlockerId == viewerId && b.BlockedId == p.UserId) || (b.BlockerId == p.UserId && b.BlockedId == viewerId)));
 
     /// <summary>The signed-in member, who must have saved their basics (gender is needed to search).</summary>
     public async Task<MemberProfile> ViewerAsync(Guid viewerId, CancellationToken ct)
@@ -76,11 +97,18 @@ public sealed class MemberDirectory(AppDbContext db, PhotoService photos, TimePr
     public static string DisplayName(MemberProfile p)
         => $"{p.FirstName} {(string.IsNullOrEmpty(p.LastName) ? "" : p.LastName[0] + ".")}".Trim();
 
-    /// <summary>Builds cards for the given profiles, in the same order. Photos are only included where privacy allows.</summary>
-    public async Task<IReadOnlyList<(MemberCard Card, IReadOnlyList<ProfilePhotoUrl> Photos, MemberProfile Profile)>> BuildAsync(
+    /// <summary>
+    /// Builds cards for the given profiles, in the same order. Photos follow the owner's privacy and the viewer's plan;
+    /// fields the viewer's plan locks are returned empty and listed in <see cref="MemberCard.LockedFields"/>.
+    /// </summary>
+    public async Task<IReadOnlyList<BuiltMember>> BuildAsync(
         Guid viewerId, IReadOnlyList<MemberProfile> profiles, Application.Discovery.PartnerCriteria? prefs, bool allPhotos, CancellationToken ct)
     {
         if (profiles.Count == 0) return [];
+        var plan = await plans.ForUserAsync(viewerId, ct);
+        if (prefs is not null) prefs = Matching.WithoutLocked(prefs, plan);
+        var locked = ProfileFields.All.Select(f => f.Key).Where(plan.IsLocked).ToList();
+        bool L(string field) => plan.IsLocked(field);
         var ids = profiles.Select(p => p.UserId).ToList();
 
         var names = await NamesAsync(profiles, ct);
@@ -99,7 +127,7 @@ public sealed class MemberDirectory(AppDbContext db, PhotoService photos, TimePr
             return s.Length == 0 ? null : s;
         }
 
-        var result = new List<(MemberCard, IReadOnlyList<ProfilePhotoUrl>, MemberProfile)>(profiles.Count);
+        var result = new List<BuiltMember>(profiles.Count);
         foreach (var p in profiles)
         {
             var pair = interests[p.UserId].ToList();
@@ -107,23 +135,32 @@ public sealed class MemberDirectory(AppDbContext db, PhotoService photos, TimePr
             var all = photoMap.TryGetValue(p.UserId, out var list) ? list : [];
             var canSee = CanSeePhotos(p, pair);
             var access = all.Count == 0 ? PhotoAccess.None : canSee ? PhotoAccess.Visible : PhotoAccess.Hidden;
-            var shown = access == PhotoAccess.Visible ? all : [];
+            IReadOnlyList<ProfilePhotoUrl> shown = access == PhotoAccess.Visible ? all : [];
+            var morePhotosLocked = 0;
+            if (plan.PhotoAccess == PlanPhotoAccess.PrimaryOnly && shown.Count > 1)
+            {
+                morePhotosLocked = shown.Count - 1;
+                shown = shown.Take(1).ToList();
+            }
 
             int? match = null;
             if (prefs is not null && total > 0)
                 match = Matching.Percent(Matching.Evaluate(prefs, p, today).Count(m => m.Matched), total);
 
             var card = new MemberCard(
-                p.UserId, DisplayName(p), p.Gender!.Value, p.DateOfBirth is { } dob ? Matching.Age(dob, today) : 0, p.HeightCm, p.MaritalStatus,
-                N(p.MotherTongueId), N(p.CasteId), N(p.SubCasteId), N(p.StarId), N(p.RasiId), N(p.EducationId), N(p.OccupationId),
-                WorkPlace: Join(p.WorkCityText ?? Name(p.WorkTownId) ?? Name(p.WorkCityId) ?? Name(p.WorkStateId), Name(p.WorkCountryId)),
-                NativePlace: Join(Name(p.NativeTownId) ?? Name(p.NativeCityId), Name(p.NativeStateId)),
+                p.UserId, DisplayName(p), p.Gender!.Value, p.DateOfBirth is { } dob ? Matching.Age(dob, today) : 0,
+                L(ProfileFields.Height) ? null : p.HeightCm, p.MaritalStatus,
+                N(p.MotherTongueId), N(p.CasteId), N(p.SubCasteId), N(p.StarId), N(p.RasiId),
+                L(ProfileFields.Education) ? null : N(p.EducationId), L(ProfileFields.Occupation) ? null : N(p.OccupationId),
+                WorkPlace: L(ProfileFields.WorkPlace) ? null : Join(p.WorkCityText ?? Name(p.WorkTownId) ?? Name(p.WorkCityId) ?? Name(p.WorkStateId), Name(p.WorkCountryId)),
+                NativePlace: L(ProfileFields.NativePlace) ? null : Join(Name(p.NativeTownId) ?? Name(p.NativeCityId), Name(p.NativeStateId)),
                 MatchPercent: match,
                 PhotoAccess: access,
                 PhotoUrl: shown.Count > 0 ? shown[0].ThumbUrl : null,
                 Shortlisted: shortlisted.Contains(p.UserId),
-                Interest: current is null ? null : Info(current, viewerId));
-            result.Add((card, shown, p));
+                Interest: current is null ? null : Info(current, viewerId),
+                LockedFields: locked);
+            result.Add(new BuiltMember(card, shown, morePhotosLocked, p, pair));
         }
         return result;
     }

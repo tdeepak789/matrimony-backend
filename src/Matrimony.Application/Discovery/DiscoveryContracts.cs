@@ -74,13 +74,29 @@ public sealed record MemberCard(
     PhotoAccess PhotoAccess,
     string? PhotoUrl,
     bool Shortlisted,
-    InterestInfo? Interest);
+    InterestInfo? Interest,
+    /// <summary>Field keys hidden by the viewer's plan. Their values above are null.</summary>
+    IReadOnlyList<string> LockedFields);
 
 public sealed record DiscoverResponse(IReadOnlyList<MemberCard> Items, int Total, int Page, int PageSize, bool HasPreferences);
 
 public sealed record MatchItem(string Criterion, bool Matched);
 
 public sealed record ProfilePhotoUrl(Guid Id, string ThumbUrl, string LargeUrl);
+
+/// <summary>Whether the viewer sees the member's phone and email.</summary>
+public enum ContactState
+{
+    Visible = 1,
+
+    /// <summary>The viewer's plan shows contact details once an interest between the two is accepted.</summary>
+    AfterAcceptance = 2,
+
+    /// <summary>The viewer's plan never shows contact details.</summary>
+    Locked = 3,
+}
+
+public sealed record ContactInfo(string? Phone, string? Email);
 
 /// <summary>Full profile of another member, as the viewer is allowed to see it.</summary>
 public sealed record ProfileView(
@@ -93,12 +109,19 @@ public sealed record ProfileView(
     NamedRef? Diet,
     string? About,
     IReadOnlyList<ProfilePhotoUrl> Photos,
+    /// <summary>Photos the owner shares with the viewer but the viewer's plan does not include.</summary>
+    int MorePhotosLocked,
+    ContactState ContactState,
+    ContactInfo? Contact,
     IReadOnlyList<MatchItem> Match);
 
 public interface IDiscoveryService
 {
     Task<DiscoverResponse> SearchAsync(Guid viewerId, DiscoverRequest request, CancellationToken ct);
     Task<ProfileView> GetProfileAsync(Guid viewerId, Guid userId, CancellationToken ct);
+
+    /// <summary>Opens a profile through a share link (any signed-in member; the viewer's plan still applies).</summary>
+    Task<ProfileView> GetSharedProfileAsync(Guid viewerId, string token, CancellationToken ct);
     Task<PartnerCriteria> GetPreferencesAsync(Guid userId, CancellationToken ct);
     Task<PartnerCriteria> SavePreferencesAsync(Guid userId, PartnerCriteria criteria, CancellationToken ct);
 }
