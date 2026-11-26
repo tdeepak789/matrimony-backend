@@ -59,7 +59,12 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IMetadataService, MetadataService>();
-        services.AddScoped<IPhotoService, PhotoService>();
+        services.AddScoped<PhotoService>();
+        services.AddScoped<IPhotoService>(sp => sp.GetRequiredService<PhotoService>());
+        services.AddScoped<Discovery.MemberDirectory>();
+        services.AddScoped<Application.Discovery.IDiscoveryService, Discovery.DiscoveryService>();
+        services.AddScoped<Application.Discovery.IInterestService, Discovery.InterestService>();
+        services.AddScoped<Application.Discovery.ISocialService, Discovery.SocialService>();
         services.AddOptions<PhotoOptions>().Bind(config.GetSection(PhotoOptions.SectionName))
             .Validate(o => o.UrlSigningKey.Length >= 32, "Photos:UrlSigningKey must be at least 32 characters.").ValidateOnStart();
         services.AddMemoryCache();
@@ -94,6 +99,7 @@ public static class DependencyInjection
 
         await MetadataSeeder.SeedAsync(sp.GetRequiredService<AppDbContext>(), sp.GetRequiredService<TimeProvider>());
         await BootstrapAdminAsync(sp);
+        await Seed.DemoMemberSeeder.SeedAsync(sp); // development only: needs DemoData settings
     }
 
     /// <summary>

@@ -22,6 +22,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ProfilePhoto> ProfilePhotos => Set<ProfilePhoto>();
     public DbSet<Matrimony.Domain.Metadata.MetadataOption> MetadataOptions => Set<Matrimony.Domain.Metadata.MetadataOption>();
     public DbSet<Matrimony.Domain.Audit.AuditLog> AuditLogs => Set<Matrimony.Domain.Audit.AuditLog>();
+    public DbSet<Matrimony.Domain.Matching.PartnerPreference> PartnerPreferences => Set<Matrimony.Domain.Matching.PartnerPreference>();
+    public DbSet<Matrimony.Domain.Social.Interest> Interests => Set<Matrimony.Domain.Social.Interest>();
+    public DbSet<Matrimony.Domain.Social.ShortlistEntry> Shortlists => Set<Matrimony.Domain.Social.ShortlistEntry>();
+    public DbSet<Matrimony.Domain.Social.Block> Blocks => Set<Matrimony.Domain.Social.Block>();
+    public DbSet<Matrimony.Domain.Social.ProfileReport> ProfileReports => Set<Matrimony.Domain.Social.ProfileReport>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {

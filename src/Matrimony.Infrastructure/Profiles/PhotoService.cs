@@ -42,6 +42,23 @@ public sealed class PhotoService(AppDbContext db, IFileStorage storage, IOptions
         return photos.Select((p, i) => ToResponse(p, i == 0)).ToList();
     }
 
+    /// <summary>
+    /// Signed photo links for other members' photos, keyed by owner. Callers must have checked photo privacy:
+    /// a signed link is the permission to see the file.
+    /// </summary>
+    public async Task<Dictionary<Guid, List<Application.Discovery.ProfilePhotoUrl>>> UrlsForAsync(
+        IReadOnlyCollection<Guid> userIds, bool allPhotos, CancellationToken ct)
+    {
+        var rows = await db.ProfilePhotos.AsNoTracking()
+            .Where(p => userIds.Contains(p.UserId) && (allPhotos || p.SortOrder == 0))
+            .OrderBy(p => p.UserId).ThenBy(p => p.SortOrder)
+            .Select(p => new { p.Id, p.UserId })
+            .ToListAsync(ct);
+        return rows.GroupBy(r => r.UserId).ToDictionary(
+            g => g.Key,
+            g => g.Select(r => new Application.Discovery.ProfilePhotoUrl(r.Id, Url(r.Id, PhotoSize.Thumb), Url(r.Id, PhotoSize.Large))).ToList());
+    }
+
     public async Task<PhotoResponse> UploadAsync(Guid userId, Stream content, long length, CancellationToken ct)
     {
         if (length <= 0) throw new AppException("photo_empty", "Choose a photo to upload.");
