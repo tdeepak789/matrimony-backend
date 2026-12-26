@@ -1,6 +1,7 @@
 using Matrimony.Api.Infrastructure;
 using Matrimony.Application.Discovery;
 using Matrimony.Application.Subscriptions;
+using Matrimony.Domain.Staff;
 using Matrimony.Domain.Subscriptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -64,27 +65,31 @@ public class SharedProfileController(IDiscoveryService discovery) : ControllerBa
         => await discovery.GetSharedProfileAsync(User.GetUserId(), token, ct);
 }
 
-/// <summary>Site Admin: plans, the permission matrix, member plans and upgrade requests.</summary>
+/// <summary>Plans and the permission matrix (Admin only); member plans and upgrade requests (Admin, or a Manager with "assign plans").</summary>
 [ApiController]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,Manager")]
 [Route("api/v1/admin")]
 [Produces("application/json")]
 public class AdminSubscriptionsController(ISubscriptionService subscriptions) : ControllerBase
 {
     [HttpGet("plans/catalog")]
+    [Authorize(Roles = "Admin")]
     public ActionResult<PlanCatalog> Catalog() => subscriptions.Catalog();
 
     [HttpGet("plans")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<IReadOnlyList<PlanSummary>>> Plans(CancellationToken ct)
         => Ok(await subscriptions.ListPlansAsync(ct));
 
     [HttpPut("plans/{id:guid}")]
+    [Authorize(Roles = "Admin")]
     [Consumes("application/json")]
     public async Task<ActionResult<PlanSummary>> UpdatePlan(Guid id, UpdatePlanRequest request, CancellationToken ct)
         => await subscriptions.UpdatePlanAsync(User.GetUserId(), id, request, ct);
 
     /// <summary>Makes this the plan every member without an active paid plan gets.</summary>
     [HttpPost("plans/{id:guid}/make-default")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> MakeDefault(Guid id, CancellationToken ct)
     {
         await subscriptions.MakeDefaultAsync(User.GetUserId(), id, ct);
@@ -92,25 +97,30 @@ public class AdminSubscriptionsController(ISubscriptionService subscriptions) : 
     }
 
     [HttpGet("members")]
+    [RequirePermission(StaffPermissions.AssignPlans)]
     public async Task<ActionResult<IReadOnlyList<AdminMemberItem>>> Members([FromQuery] string? search, CancellationToken ct)
         => Ok(await subscriptions.SearchMembersAsync(search, ct));
 
     [HttpPut("members/{userId:guid}/subscription")]
+    [RequirePermission(StaffPermissions.AssignPlans)]
     [Consumes("application/json")]
     public async Task<ActionResult<AdminMemberItem>> AssignPlan(Guid userId, AssignPlanRequest request, CancellationToken ct)
         => await subscriptions.AssignPlanAsync(User.GetUserId(), userId, request, ct);
 
     [HttpGet("upgrade-requests")]
+    [RequirePermission(StaffPermissions.AssignPlans)]
     public async Task<ActionResult<IReadOnlyList<UpgradeRequestItem>>> Requests([FromQuery] UpgradeRequestStatus? status, CancellationToken ct)
         => Ok(await subscriptions.ListRequestsAsync(status, ct));
 
     /// <summary>Assigns the requested plan. Without an end date the plan's usual length applies.</summary>
     [HttpPost("upgrade-requests/{id:guid}/approve")]
+    [RequirePermission(StaffPermissions.AssignPlans)]
     [Consumes("application/json")]
     public async Task<ActionResult<UpgradeRequestItem>> Approve(Guid id, HandleUpgradeRequest request, CancellationToken ct)
         => await subscriptions.ApproveAsync(User.GetUserId(), id, request, ct);
 
     [HttpPost("upgrade-requests/{id:guid}/reject")]
+    [RequirePermission(StaffPermissions.AssignPlans)]
     [Consumes("application/json")]
     public async Task<ActionResult<UpgradeRequestItem>> Reject(Guid id, HandleUpgradeRequest request, CancellationToken ct)
         => await subscriptions.RejectAsync(User.GetUserId(), id, request, ct);

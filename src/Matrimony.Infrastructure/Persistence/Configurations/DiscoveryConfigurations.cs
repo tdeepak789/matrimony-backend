@@ -67,6 +67,7 @@ internal sealed class ProfileReportConfiguration : IEntityTypeConfiguration<Prof
         b.Property(r => r.Reason).HasConversion<string>().HasMaxLength(20);
         b.Property(r => r.Status).HasConversion<string>().HasMaxLength(12);
         b.Property(r => r.Details).HasMaxLength(1000);
+        b.Property(r => r.StaffNote).HasMaxLength(500);
         b.HasIndex(r => new { r.Status, r.CreatedAt });
         b.HasIndex(r => new { r.ReporterId, r.CreatedAt });
     }

@@ -9,6 +9,9 @@ public class AppUser : IdentityUser<Guid>
     public bool IsActive { get; set; } = true;
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>Set when staff suspended the account. Unlike a member's own deactivation, signing in does not undo it.</summary>
+    public DateTimeOffset? SuspendedAt { get; set; }
 }
 
 public static class Roles

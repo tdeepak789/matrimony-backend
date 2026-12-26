@@ -1,6 +1,6 @@
 namespace Matrimony.Domain.Security;
 
-public enum OtpPurpose { RegisterPhone = 1, RegisterEmail = 2, PasswordReset = 3 }
+public enum OtpPurpose { RegisterPhone = 1, RegisterEmail = 2, PasswordReset = 3, PhoneChange = 4 }
 
 public enum OtpChannel { Sms = 1, Email = 2 }
 

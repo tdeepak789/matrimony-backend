@@ -1,6 +1,7 @@
 using Matrimony.Api.Infrastructure;
 using Matrimony.Application.Metadata;
 using Matrimony.Domain.Metadata;
+using Matrimony.Domain.Staff;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,7 +12,8 @@ namespace Matrimony.Api.Controllers;
 /// Managers get access once the Manager permission panel exists (support and admin slice).
 /// </summary>
 [ApiController]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,Manager")]
+[RequirePermission(StaffPermissions.ManageLists)]
 [Route("api/v1/admin/metadata")]
 [Produces("application/json")]
 [Consumes("application/json")]

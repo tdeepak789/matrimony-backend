@@ -31,6 +31,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Matrimony.Domain.Subscriptions.MemberSubscription> MemberSubscriptions => Set<Matrimony.Domain.Subscriptions.MemberSubscription>();
     public DbSet<Matrimony.Domain.Subscriptions.UpgradeRequest> UpgradeRequests => Set<Matrimony.Domain.Subscriptions.UpgradeRequest>();
     public DbSet<Matrimony.Domain.Subscriptions.ShareLink> ShareLinks => Set<Matrimony.Domain.Subscriptions.ShareLink>();
+    public DbSet<Matrimony.Domain.Staff.ManagerPermission> ManagerPermissions => Set<Matrimony.Domain.Staff.ManagerPermission>();
+    public DbSet<Matrimony.Domain.Support.SupportTicket> SupportTickets => Set<Matrimony.Domain.Support.SupportTicket>();
+    public DbSet<Matrimony.Domain.Support.TicketMessage> TicketMessages => Set<Matrimony.Domain.Support.TicketMessage>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {

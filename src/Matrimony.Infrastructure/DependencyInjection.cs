@@ -61,6 +61,13 @@ public static class DependencyInjection
         services.AddScoped<IMetadataService, MetadataService>();
         services.AddScoped<PhotoService>();
         services.AddScoped<IPhotoService>(sp => sp.GetRequiredService<PhotoService>());
+        services.AddScoped<Application.Staff.IPermissionService, Staff.PermissionService>();
+        services.AddScoped<Application.Staff.IStaffAccountService, Staff.StaffAccountService>();
+        services.AddScoped<Application.Staff.IAuditQueryService, Staff.AuditQueryService>();
+        services.AddScoped<Application.Staff.IDirectoryService, Staff.DirectoryService>();
+        services.AddScoped<Application.Staff.IReportService, Staff.ReportService>();
+        services.AddScoped<Application.Staff.IBiodataService, Staff.BiodataService>();
+        services.AddScoped<Application.Support.ISupportService, Support.SupportService>();
         services.AddScoped<Subscriptions.PlanResolver>();
         services.AddScoped<Application.Subscriptions.IPlanResolver>(sp => sp.GetRequiredService<Subscriptions.PlanResolver>());
         services.AddScoped<Application.Subscriptions.ISubscriptionService, Subscriptions.SubscriptionService>();
@@ -102,6 +109,7 @@ public static class DependencyInjection
                 await roles.CreateAsync(new IdentityRole<Guid>(name) { Id = Guid.CreateVersion7() });
 
         await MetadataSeeder.SeedAsync(sp.GetRequiredService<AppDbContext>(), sp.GetRequiredService<TimeProvider>());
+        await Staff.PermissionService.SeedAsync(sp.GetRequiredService<AppDbContext>(), sp.GetRequiredService<TimeProvider>());
         await Subscriptions.PlanSeeder.SeedAsync(sp.GetRequiredService<AppDbContext>(), sp.GetRequiredService<TimeProvider>());
         await BootstrapAdminAsync(sp);
         await Seed.DemoMemberSeeder.SeedAsync(sp); // development only: needs DemoData settings

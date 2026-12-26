@@ -108,6 +108,9 @@ public sealed class AuthService(
         }
         await users.ResetAccessFailedCountAsync(user);
 
+        if (user.SuspendedAt is not null)
+            throw new AppException("account_suspended", "Your account has been suspended. Please contact support.", 403);
+
         if (!user.PhoneNumberConfirmed || !user.EmailConfirmed)
             throw new AppException("not_verified", "Please verify your mobile number and email to continue.", 403,
                 new Dictionary<string, object?> { ["registrationId"] = user.Id });

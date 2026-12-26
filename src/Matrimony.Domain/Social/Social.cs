@@ -57,4 +57,9 @@ public class ProfileReport
     public string? Details { get; set; }
     public ReportStatus Status { get; set; } = ReportStatus.Open;
     public DateTimeOffset CreatedAt { get; set; }
+    public Guid? ReviewedById { get; set; }
+    public DateTimeOffset? ReviewedAt { get; set; }
+
+    /// <summary>Staff note, visible to staff only.</summary>
+    public string? StaffNote { get; set; }
 }
