@@ -484,3 +484,13 @@ $RECYCLE.BIN/
 # Local data
 App_Data/
 *.user
+
+# Local secrets and data (never commit): copy the *.example files and fill them in
+.env
+appsettings.Development.json
+appsettings.Local.json
+appsettings.Production.json
+App_Data/
+credss.json
+*.pubxml
+*.PublishSettings

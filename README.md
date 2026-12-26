@@ -37,3 +37,16 @@ Settings come from `appsettings*.json`, environment variables (`Section__Key`), 
 - Database tables and columns are snake_case; public IDs are UUIDs.
 - Schema changes are EF migrations, applied by the deployment pipeline, never at app start-up.
 - Locked profile data is removed on the server before a response is built. The UI never decides access.
+
+## Local setup (secrets are not in git)
+
+```powershell
+copy .env.example .env                                                                  # then set POSTGRES_PASSWORD
+copy src\Matrimony.Api\appsettings.Development.example.json src\Matrimony.Api\appsettings.Development.json   # then replace every REPLACE-ME value
+docker compose up -d                                                                    # PostgreSQL on 5433, Mailpit on 8025
+dotnet run --project src/Matrimony.Api -c Release --urls http://localhost:5113
+```
+
+- `.env` and `appsettings.Development.json` are git-ignored. The database password in `.env` must match the one in the connection string.
+- Signing keys must be long random strings (JWT and photo keys at least 32 characters, the OTP key at least 16). Production values come from Key Vault or environment variables, never from files in the repo.
+- In Development the API creates the first admin from `Bootstrap` and, if `DemoData:Members` is set, 40 demo members that share `DemoData:Password`.
