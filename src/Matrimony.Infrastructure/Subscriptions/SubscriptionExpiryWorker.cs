@@ -101,14 +101,12 @@ public static class PlanSeeder
                 Description = "Full profiles and all photos. Contact details once an interest is accepted.",
                 LockedFields = [ProfileFields.Income],
                 PhotoAccess = PlanPhotoAccess.All, ContactAccess = PlanContactAccess.AfterAccepted,
-                Features = [PlanFeatures.ShareProfileLink],
             },
             new Plan
             {
                 Id = Guid.CreateVersion7(), Code = "pro", Name = "Pro", DisplayOrder = 30, DurationDays = 365, IsHidden = true, UpdatedAt = now,
                 Description = "Everything, including contact details of every profile. By invitation.",
                 PhotoAccess = PlanPhotoAccess.All, ContactAccess = PlanContactAccess.Always,
-                Features = [PlanFeatures.ShareProfileLink],
             });
         await db.SaveChangesAsync(ct);
     }

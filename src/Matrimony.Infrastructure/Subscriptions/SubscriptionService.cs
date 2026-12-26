@@ -97,7 +97,6 @@ public sealed class SubscriptionService(AppDbContext db, PlanResolver plans, Tim
 
     public async Task<ShareLinkResponse?> GetShareLinkAsync(Guid userId, CancellationToken ct)
     {
-        await RequireFeatureAsync(userId, ct);
         var link = await db.ShareLinks.AsNoTracking().Where(l => l.UserId == userId && l.RevokedAt == null)
             .OrderByDescending(l => l.CreatedAt).FirstOrDefaultAsync(ct);
         return link is null ? null : new ShareLinkResponse(link.Token, link.CreatedAt);
@@ -105,7 +104,6 @@ public sealed class SubscriptionService(AppDbContext db, PlanResolver plans, Tim
 
     public async Task<ShareLinkResponse> CreateShareLinkAsync(Guid userId, CancellationToken ct)
     {
-        await RequireFeatureAsync(userId, ct);
         var now = time.GetUtcNow();
         await db.ShareLinks.Where(l => l.UserId == userId && l.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(l => l.RevokedAt, now), ct);
         var link = new ShareLink
@@ -118,18 +116,11 @@ public sealed class SubscriptionService(AppDbContext db, PlanResolver plans, Tim
         return new ShareLinkResponse(link.Token, link.CreatedAt);
     }
 
-    /// <summary>Revoking is always allowed, even after the feature is switched off for the member's plan.</summary>
+    /// <summary>Revoking a share link.</summary>
     public async Task RevokeShareLinkAsync(Guid userId, CancellationToken ct)
     {
         var now = time.GetUtcNow();
         await db.ShareLinks.Where(l => l.UserId == userId && l.RevokedAt == null).ExecuteUpdateAsync(s => s.SetProperty(l => l.RevokedAt, now), ct);
-    }
-
-    private async Task RequireFeatureAsync(Guid userId, CancellationToken ct)
-    {
-        // A switched-off feature is hidden in the app; the API refuses it as if it did not exist.
-        if (!(await plans.ForUserAsync(userId, ct)).Has(PlanFeatures.ShareProfileLink))
-            throw new AppException("not_found", "Not found.", 404);
     }
 
     // ---------- admin: plans ----------

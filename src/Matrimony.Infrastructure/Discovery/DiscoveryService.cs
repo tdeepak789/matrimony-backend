@@ -59,8 +59,7 @@ public sealed class DiscoveryService(AppDbContext db, MemberDirectory directory,
         if (ownerId == viewerId) throw new AppException("own_profile", "This is your own share link.", 409);
         var profile = ownerId is null ? null : await directory.Shareable(viewerId).FirstOrDefaultAsync(p => p.UserId == ownerId, ct);
 
-        // The owner's plan must still include sharing; a switched-off feature behaves like a revoked link.
-        if (profile is null || !(await directory.PlanAsync(profile.UserId, ct)).Has(Domain.Subscriptions.PlanFeatures.ShareProfileLink))
+        if (profile is null)
             throw new AppException("not_found", "This link is no longer valid.", 404);
         return await ToViewAsync(viewerId, profile, ct);
     }

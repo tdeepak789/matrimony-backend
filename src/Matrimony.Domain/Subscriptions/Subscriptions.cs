@@ -119,9 +119,8 @@ public static class ProfileFields
 /// <summary>Plan features. Off = the option is hidden from the member, not shown as locked.</summary>
 public static class PlanFeatures
 {
-    public const string ShareProfileLink = "shareProfileLink";
-
-    public static readonly IReadOnlyList<(string Key, string Label)> All = [(ShareProfileLink, "Share profile link")];
+    /// <summary>No switches at the moment (profile sharing is open to every member); add (key, label) pairs here for new ones.</summary>
+    public static readonly IReadOnlyList<(string Key, string Label)> All = [];
 
     public static bool IsKnown(string key) => All.Any(f => f.Key == key);
 }
