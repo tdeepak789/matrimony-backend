@@ -25,6 +25,12 @@ public sealed class OtpOptions
     public int ResendCooldownSeconds { get; set; } = 60;
     public int MaxPerTargetPerDay { get; set; } = 5;
 
+    /// <summary>
+    /// When true, sign-up also needs an SMS code for the mobile number (the original behaviour). When false (default) sign-up
+    /// verifies the email only and the mobile number can be verified later from the member's profile.
+    /// </summary>
+    public bool RequirePhoneVerification { get; set; }
+
     /// <summary>Development only: write codes to the log so they can be used without a real SMS gateway.</summary>
     public bool LogCodes { get; set; }
 }

@@ -160,12 +160,13 @@ public sealed class ProfileService(AppDbContext db, TimeProvider time) : IProfil
         var casteHasSubs = p.CasteId is not null && await db.MetadataOptions.AnyAsync(o => o.ParentId == p.CasteId && o.IsActive, ct);
         var missing = p.MissingTradition(casteHasSubs);
         var hasPhoto = await db.ProfilePhotos.AnyAsync(x => x.UserId == p.UserId, ct);
+        var phoneVerified = await db.Users.AsNoTracking().AnyAsync(u => u.Id == p.UserId && u.PhoneNumberConfirmed, ct);
 
         bool[] filled =
         [
             p.BasicsCompleted, missing.Count == 0, p.EducationId is not null, p.OccupationId is not null,
             p.NativeCityId is not null, p.WorkCountryId is not null && (p.WorkCityId is not null || p.WorkCityText is not null),
-            p.DietId is not null, !string.IsNullOrWhiteSpace(p.About), hasPhoto,
+            p.DietId is not null, !string.IsNullOrWhiteSpace(p.About), hasPhoto, phoneVerified,
         ];
         var percent = (int)Math.Round(100.0 * filled.Count(f => f) / filled.Length);
 
@@ -177,6 +178,6 @@ public sealed class ProfileService(AppDbContext db, TimeProvider time) : IProfil
             N(p.WorkCountryId), N(p.WorkStateId), N(p.WorkCityId), N(p.WorkTownId), p.WorkCityText,
             N(p.DietId), p.About, p.PhotoVisibility, p.BasicsCompleted, missing,
             VisibleToOthers: p.BasicsCompleted && missing.Count == 0,
-            CompletionPercent: percent);
+            CompletionPercent: percent, PhoneVerified: phoneVerified);
     }
 }

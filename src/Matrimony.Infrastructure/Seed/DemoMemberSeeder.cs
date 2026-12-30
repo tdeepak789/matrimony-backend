@@ -67,11 +67,12 @@ public static class DemoMemberSeeder
             var first = female ? Female[(i / 2) % Female.Length] : Male[(i / 2) % Male.Length];
             var last = Surnames[rnd.Next(Surnames.Length)];
             var phone = $"+91699990{i:D4}";
-            if (await db.Users.AnyAsync(u => u.UserName == phone, ct)) continue;
+            var email = $"demo{i:D2}@{EmailDomain}";
+            if (await db.Users.AnyAsync(u => u.UserName == email || u.NormalizedEmail == email.ToUpper() || u.PhoneNumber == phone, ct)) continue;
             var user = new AppUser
             {
-                Id = Guid.CreateVersion7(), UserName = phone, PhoneNumber = phone, PhoneNumberConfirmed = true,
-                Email = $"demo{i:D2}@{EmailDomain}", EmailConfirmed = true, CreatedAt = now.AddDays(-rnd.Next(0, 60)),
+                Id = Guid.CreateVersion7(), UserName = email, PhoneNumber = phone, PhoneNumberConfirmed = true,
+                Email = email, EmailConfirmed = true, CreatedAt = now.AddDays(-rnd.Next(0, 60)),
             };
             var created = await users.CreateAsync(user, o.Password);
             if (!created.Succeeded)

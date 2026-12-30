@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Matrimony.Infrastructure.Identity;
 
-/// <summary>Login account. UserName is the normalised phone number; Email is required and unique.</summary>
+/// <summary>Login account. UserName is the lower-case email (the sign-in name); the mobile number is PhoneNumber and only counts as a sign-in once PhoneNumberConfirmed.</summary>
 public class AppUser : IdentityUser<Guid>
 {
     /// <summary>False when the member deactivated their profile. Signing in again reactivates it.</summary>

@@ -46,8 +46,11 @@ public sealed class SupportService(AppDbContext db, UserManager<AppUser> users, 
         {
             var phone = PhoneNumbers.Normalize(r.NewPhone) ?? throw new AppException("invalid_phone", "Enter the new mobile number you want to use.");
             var me = await users.FindByIdAsync(userId.ToString());
+            // A number that is not verified yet can be corrected by the member directly (Account page); support only handles verified ones.
+            if (me is { PhoneNumberConfirmed: false })
+                throw new AppException("use_phone_settings", "Your mobile number is not verified yet. You can correct and verify it yourself from your profile.", 409);
             if (me?.PhoneNumber == phone) throw new AppException("same_phone", "That is already your mobile number.");
-            if (await users.FindByNameAsync(phone) is not null) throw new AppException("phone_taken", "That mobile number is already used by another account.", 409);
+            if (await db.VerifiedOwnerAsync(phone, ct) is not null) throw new AppException("phone_taken", "That mobile number is already used by another account.", 409);
             t.RequestedPhone = phone;
         }
         else if (r.Category == TicketCategory.DobChange)
@@ -101,11 +104,10 @@ public sealed class SupportService(AppDbContext db, UserManager<AppUser> users, 
         var phone = t.RequestedPhone!;
         await otp.VerifyAllAsync(userId, [new OtpCheck(OtpPurpose.PhoneChange, OtpChannel.Sms, phone, request.Code)], ct);
 
-        var other = await users.FindByNameAsync(phone);
+        var other = await db.VerifiedOwnerAsync(phone, ct);
         if (other is not null && other.Id != userId) throw new AppException("phone_taken", "That mobile number is now used by another account.", 409);
         var user = await users.FindByIdAsync(userId.ToString()) ?? throw new AppException("not_found", "Account not found.", 404);
         var old = user.PhoneNumber;
-        user.UserName = phone;
         user.PhoneNumber = phone;
         user.PhoneNumberConfirmed = true;
         var result = await users.UpdateAsync(user);
@@ -115,7 +117,7 @@ public sealed class SupportService(AppDbContext db, UserManager<AppUser> users, 
         t.Status = TicketStatus.Resolved;
         t.ResolvedAt = now;
         t.UpdatedAt = now;
-        db.TicketMessages.Add(new TicketMessage { Id = Guid.CreateVersion7(), TicketId = t.Id, AuthorId = userId, FromStaff = false, Body = "I verified the new number. It is now my sign-in number.", CreatedAt = now });
+        db.TicketMessages.Add(new TicketMessage { Id = Guid.CreateVersion7(), TicketId = t.Id, AuthorId = userId, FromStaff = false, Body = "I verified the new number. It is now my mobile number.", CreatedAt = now });
         db.AuditLogs.Add(new AuditLog { Id = Guid.CreateVersion7(), ActorUserId = userId, Action = "member.phone_change", Details = $"ticket {t.Id}: {old} -> {phone}", CreatedAt = now });
         await db.SaveChangesAsync(ct);
         return await DetailAsync(t, false, ct);

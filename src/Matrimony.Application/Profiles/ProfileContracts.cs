@@ -76,7 +76,8 @@ public sealed record MyProfileResponse(
     bool BasicsCompleted,
     IReadOnlyList<string> MissingTradition,
     bool VisibleToOthers,
-    int CompletionPercent);
+    int CompletionPercent,
+    bool PhoneVerified);
 
 public interface IProfileService
 {

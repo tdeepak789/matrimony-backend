@@ -16,4 +16,10 @@ public interface IAuthService
 
     Task DeactivateAsync(Guid userId, CancellationToken ct);
     Task<CurrentUser> GetCurrentUserAsync(Guid userId, CancellationToken ct);
+
+    Task<PhoneStatus> GetPhoneAsync(Guid userId, CancellationToken ct);
+    /// <summary>Corrects an unverified mobile number. A verified number can only change through a support request.</summary>
+    Task<PhoneStatus> UpdatePhoneAsync(Guid userId, UpdatePhoneRequest request, CancellationToken ct);
+    Task SendPhoneCodeAsync(Guid userId, CancellationToken ct);
+    Task<PhoneStatus> ConfirmPhoneAsync(Guid userId, ConfirmPhoneRequest request, CancellationToken ct);
 }

@@ -3,6 +3,7 @@ using Matrimony.Application.Auth;
 using Matrimony.Application.Profiles;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Matrimony.Api.Controllers;
 
@@ -17,6 +18,30 @@ public class MeController(IAuthService auth, IProfileService profiles) : Control
     [HttpGet]
     public async Task<ActionResult<CurrentUser>> Get(CancellationToken ct)
         => await auth.GetCurrentUserAsync(User.GetUserId(), ct);
+
+    /// <summary>The member's mobile number and whether it is verified. Verification is optional and only counts towards profile completion.</summary>
+    [HttpGet("phone")]
+    public async Task<ActionResult<PhoneStatus>> GetPhone(CancellationToken ct)
+        => await auth.GetPhoneAsync(User.GetUserId(), ct);
+
+    /// <summary>Corrects a mobile number that is not verified yet.</summary>
+    [HttpPut("phone")]
+    [EnableRateLimiting("auth")]
+    public async Task<ActionResult<PhoneStatus>> UpdatePhone(UpdatePhoneRequest request, CancellationToken ct)
+        => await auth.UpdatePhoneAsync(User.GetUserId(), request, ct);
+
+    [HttpPost("phone/send-code")]
+    [EnableRateLimiting("otp")]
+    public async Task<IActionResult> SendPhoneCode(CancellationToken ct)
+    {
+        await auth.SendPhoneCodeAsync(User.GetUserId(), ct);
+        return NoContent();
+    }
+
+    [HttpPost("phone/verify")]
+    [EnableRateLimiting("auth")]
+    public async Task<ActionResult<PhoneStatus>> VerifyPhone(ConfirmPhoneRequest request, CancellationToken ct)
+        => await auth.ConfirmPhoneAsync(User.GetUserId(), request, ct);
 
     [HttpGet("profile")]
     public async Task<ActionResult<MyProfileResponse>> GetProfile(CancellationToken ct)

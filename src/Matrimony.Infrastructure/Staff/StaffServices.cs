@@ -104,12 +104,12 @@ public sealed class StaffAccountService(UserManager<AppUser> users, AppDbContext
     {
         var phone = PhoneNumbers.Normalize(request.Phone) ?? throw new AppException("invalid_phone", "Enter a valid mobile number.");
         var email = request.Email.Trim().ToLowerInvariant();
-        if (await users.FindByEmailAsync(email) is not null || await users.FindByNameAsync(phone) is not null)
+        if (await users.FindByEmailAsync(email) is not null || await db.VerifiedOwnerAsync(phone, ct) is not null)
             throw new AppException("account_exists", "An account with this email or mobile number already exists.", 409);
 
         var user = new AppUser
         {
-            Id = Guid.CreateVersion7(), UserName = phone, PhoneNumber = phone, PhoneNumberConfirmed = true,
+            Id = Guid.CreateVersion7(), UserName = email, PhoneNumber = phone, PhoneNumberConfirmed = true,
             Email = email, EmailConfirmed = true, CreatedAt = time.GetUtcNow(),
         };
         var created = await users.CreateAsync(user, request.Password);

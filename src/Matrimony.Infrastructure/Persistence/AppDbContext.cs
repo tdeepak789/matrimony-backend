@@ -49,6 +49,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         b.Entity<IdentityRoleClaim<Guid>>().ToTable("role_claims");
 
         b.Entity<AppUser>().Property(u => u.CreatedAt).HasDefaultValueSql("now()");
+        // A mobile number belongs to whoever verified it; unverified numbers are plain details and may repeat.
+        b.Entity<AppUser>().HasIndex(u => u.PhoneNumber).IsUnique().HasFilter("phone_number_confirmed").HasDatabaseName("ux_users_verified_phone");
 
         b.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }

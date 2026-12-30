@@ -40,7 +40,7 @@ public static class DependencyInjection
         services.AddIdentityCore<AppUser>(o =>
             {
                 o.User.RequireUniqueEmail = true;
-                o.User.AllowedUserNameCharacters = "+0123456789";
+                o.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
                 o.Password.RequiredLength = 8;
                 o.Password.RequireDigit = true;
                 o.Password.RequireLowercase = false;
@@ -130,13 +130,14 @@ public static class DependencyInjection
 
         var phone = PhoneNumbers.Normalize(o.AdminPhone)
             ?? throw new InvalidOperationException("Bootstrap:AdminPhone must be a valid phone number.");
+        var adminEmail = o.AdminEmail.Trim().ToLowerInvariant();
         var admin = new AppUser
         {
             Id = Guid.CreateVersion7(),
-            UserName = phone,
+            UserName = adminEmail,
             PhoneNumber = phone,
             PhoneNumberConfirmed = true,
-            Email = o.AdminEmail.Trim().ToLowerInvariant(),
+            Email = adminEmail,
             EmailConfirmed = true,
             CreatedAt = sp.GetRequiredService<TimeProvider>().GetUtcNow(),
         };

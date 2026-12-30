@@ -1238,6 +1238,11 @@ namespace Matrimony.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
+                    b.HasIndex("PhoneNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_users_verified_phone")
+                        .HasFilter("phone_number_confirmed");
+
                     b.ToTable("users", (string)null);
                 });
 
